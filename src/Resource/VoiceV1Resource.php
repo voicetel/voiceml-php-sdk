@@ -17,6 +17,7 @@ final class VoiceV1Resource
     public readonly VoiceV1SourceIpMappingsResource $sourceIpMappings;
     public readonly VoiceV1ByocTrunksResource $byocTrunks;
     public readonly VoiceV1ConnectionPoliciesResource $connectionPolicies;
+    public readonly VoiceV1DialingPermissionsResource $dialingPermissions;
     public readonly VoiceV1SettingsResource $settings;
 
     public function __construct(Transport $transport)
@@ -25,6 +26,7 @@ final class VoiceV1Resource
         $this->sourceIpMappings = new VoiceV1SourceIpMappingsResource($transport);
         $this->byocTrunks = new VoiceV1ByocTrunksResource($transport);
         $this->connectionPolicies = new VoiceV1ConnectionPoliciesResource($transport);
-        $this->settings = new VoiceV1SettingsResource($transport);
+        $this->dialingPermissions = new VoiceV1DialingPermissionsResource($transport);
+        $this->settings = $this->dialingPermissions->settings;
     }
 }

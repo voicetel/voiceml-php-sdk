@@ -9,6 +9,8 @@ use VoiceML\Model\CallList;
 use VoiceML\Model\CallPayment;
 use VoiceML\Model\CallTranscription;
 use VoiceML\Model\CreateCallRequest;
+use VoiceML\Model\CreateUserDefinedMessageRequest;
+use VoiceML\Model\CreateUserDefinedMessageSubscriptionRequest;
 use VoiceML\Model\EventsList;
 use VoiceML\Model\ListCallRecordingsParams;
 use VoiceML\Model\ListCallsParams;
@@ -31,6 +33,8 @@ use VoiceML\Model\SiprecSession;
 use VoiceML\Model\UpdateCallRequest;
 use VoiceML\Model\UpdatePaymentRequest;
 use VoiceML\Model\UpdateRecordingRequest;
+use VoiceML\Model\UserDefinedMessage;
+use VoiceML\Model\UserDefinedMessageSubscription;
 
 /**
  * `/Calls` and call-scoped sub-resources (Recordings, Streams, Siprec,
@@ -294,21 +298,46 @@ final class CallsResource extends Resource
     }
 
     /**
-     * `POST /Calls/{sid}/UserDefinedMessages` — always raises
-     * {@see \VoiceML\Exception\NotImplementedApiException}.
+     * Send a JSON object as a user-defined message to a Voice SDK call leg.
      *
-     * Mounted on the server only as a 501 stub. The SDK forwards the call so callers get a
-     * clean exception rather than discovering at runtime that the endpoint doesn't exist.
-     *
-     * @param array<string,mixed>|null $payload
+     * @param array<string,mixed>|CreateUserDefinedMessageRequest $body
      */
-    public function sendUserDefinedMessage(string $callSid, ?array $payload = null): void
-    {
-        $this->transport->request(
+    public function sendUserDefinedMessage(
+        string $callSid,
+        array|CreateUserDefinedMessageRequest $body,
+    ): UserDefinedMessage {
+        $form = $body instanceof CreateUserDefinedMessageRequest ? $body->toForm() : $body;
+        /** @var array<string,mixed> $raw */
+        $raw = $this->transport->request(
             'POST',
             $this->path('Calls', $callSid, 'UserDefinedMessages'),
             null,
-            $payload,
+            $form,
+        );
+        return UserDefinedMessage::fromArray($raw);
+    }
+
+    /** @param array<string,mixed>|CreateUserDefinedMessageSubscriptionRequest $body */
+    public function createUserDefinedMessageSubscription(
+        string $callSid,
+        array|CreateUserDefinedMessageSubscriptionRequest $body,
+    ): UserDefinedMessageSubscription {
+        $form = $body instanceof CreateUserDefinedMessageSubscriptionRequest ? $body->toForm() : $body;
+        /** @var array<string,mixed> $raw */
+        $raw = $this->transport->request(
+            'POST',
+            $this->path('Calls', $callSid, 'UserDefinedMessageSubscriptions'),
+            null,
+            $form,
+        );
+        return UserDefinedMessageSubscription::fromArray($raw);
+    }
+
+    public function deleteUserDefinedMessageSubscription(string $callSid, string $subscriptionSid): void
+    {
+        $this->transport->request(
+            'DELETE',
+            $this->path('Calls', $callSid, 'UserDefinedMessageSubscriptions', $subscriptionSid),
         );
     }
 

@@ -16,8 +16,12 @@ use VoiceML\Model\Conference;
 use VoiceML\Model\ConferenceList;
 use VoiceML\Model\IncomingPhoneNumber;
 use VoiceML\Model\IncomingPhoneNumberList;
+use VoiceML\Model\Key;
+use VoiceML\Model\KeyList;
 use VoiceML\Model\Message;
+use VoiceML\Model\MessageFeedback;
 use VoiceML\Model\MessageList;
+use VoiceML\Model\NewKey;
 use VoiceML\Model\Participant;
 use VoiceML\Model\ParticipantList;
 use VoiceML\Model\Queue;
@@ -41,12 +45,15 @@ use VoiceML\Model\SipIpAddress;
 use VoiceML\Model\SipIpAddressList;
 use VoiceML\Model\SiprecSession;
 use VoiceML\Model\Stream;
+use VoiceML\Model\UsageRecordList;
+use VoiceML\Model\UserDefinedMessage;
+use VoiceML\Model\UserDefinedMessageSubscription;
 
 /**
  * Twilio response-shape conformance tests (#330 Phase C). Mirrors the
  * Go (voiceml-go-sdk@d6ac75c), Python (voiceml-python-sdk), TypeScript
  * (voiceml-node-sdk@a11b0a1), Java (voiceml-java-sdk@9178659), and C#
- * (voiceml-csharp-sdk@087679f) harnesses: load 132 canonical Twilio
+ * (voiceml-csharp-sdk@087679f) harnesses: load 224 canonical successful
  * response examples from callBroadcast's
  * cmd/twilio-conformance-fixtures, run each through the matching SDK
  * model's `fromArray()` factory, assert key fields. SKIPPED unless
@@ -269,6 +276,54 @@ final class ConformanceTest extends TestCase
             case 'ListMessage':
                 $v = MessageList::fromArray($data);
                 self::assertNotEmpty($v->uri ?? '', 'MessageList.uri');
+                break;
+
+            case 'CreateMessageFeedback':
+                $v = MessageFeedback::fromArray($data);
+                self::assertNotEmpty($v->accountSid, 'MessageFeedback.account_sid');
+                self::assertNotEmpty($v->messageSid, 'MessageFeedback.message_sid');
+                self::assertNotEmpty($v->outcome, 'MessageFeedback.outcome');
+                break;
+
+            case 'CreateNewKey':
+                $v = NewKey::fromArray($data);
+                self::assertNotEmpty($v->sid, 'NewKey.sid');
+                self::assertNotEmpty($v->secret, 'NewKey.secret');
+                break;
+
+            case 'FetchKey':
+            case 'UpdateKey':
+                $v = Key::fromArray($data);
+                self::assertNotEmpty($v->sid, 'Key.sid');
+                self::assertNotEmpty($v->friendlyName, 'Key.friendly_name');
+                break;
+
+            case 'ListKey':
+                $v = KeyList::fromArray($data);
+                self::assertNotEmpty($v->uri ?? '', 'KeyList.uri');
+                self::assertCount(count($data['keys']), $v->keys, 'KeyList.keys');
+                break;
+
+            case 'ListUsageRecord':
+            case 'ListUsageRecordAllTime':
+            case 'ListUsageRecordDaily':
+            case 'ListUsageRecordLastMonth':
+            case 'ListUsageRecordMonthly':
+            case 'ListUsageRecordThisMonth':
+            case 'ListUsageRecordToday':
+            case 'ListUsageRecordYearly':
+            case 'ListUsageRecordYesterday':
+                $v = UsageRecordList::fromArray($data);
+                self::assertNotEmpty($v->uri ?? '', "UsageRecordList.uri ({$opId})");
+                self::assertCount(count($data['usage_records']), $v->usageRecords, "UsageRecordList.usage_records ({$opId})");
+                break;
+
+            case 'CreateUserDefinedMessageSubscription':
+                $v = UserDefinedMessageSubscription::fromArray($data);
+                self::assertNotEmpty($v->sid, 'UserDefinedMessageSubscription.sid');
+                self::assertNotEmpty($v->accountSid, 'UserDefinedMessageSubscription.account_sid');
+                self::assertNotEmpty($v->callSid, 'UserDefinedMessageSubscription.call_sid');
+                self::assertNotEmpty($v->uri, 'UserDefinedMessageSubscription.uri');
                 break;
 
             // ---------- Payments (`/Calls/{sid}/Payments`) ----------
@@ -505,9 +560,10 @@ final class ConformanceTest extends TestCase
             // UserDefinedMessage Create response has sid/account_sid/call_sid/
             // date_created but no `uri`. KX-prefixed sid.
             case 'CreateUserDefinedMessage':
-                self::assertNotEmpty((string) ($data['sid'] ?? ''), 'UserDefinedMessage.sid');
-                self::assertNotEmpty((string) ($data['account_sid'] ?? ''), 'UserDefinedMessage.account_sid');
-                self::assertNotEmpty((string) ($data['call_sid'] ?? ''), 'UserDefinedMessage.call_sid');
+                $v = UserDefinedMessage::fromArray($data);
+                self::assertNotEmpty($v->sid, 'UserDefinedMessage.sid');
+                self::assertNotEmpty($v->accountSid, 'UserDefinedMessage.account_sid');
+                self::assertNotEmpty($v->callSid, 'UserDefinedMessage.call_sid');
                 break;
 
             default:

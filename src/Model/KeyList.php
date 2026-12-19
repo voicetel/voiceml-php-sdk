@@ -1,0 +1,38 @@
+<?php
+
+declare(strict_types=1);
+
+namespace VoiceML\Model;
+
+/** Paginated account API Key list. */
+final class KeyList extends Page
+{
+    /** @param list<Key> $keys */
+    public function __construct(
+        public readonly array $keys = [],
+        ?int $page = 0,
+        ?int $pageSize = null,
+        ?int $start = null,
+        ?int $end = null,
+        ?string $firstPageUri = null,
+        ?string $nextPageUri = null,
+        ?string $previousPageUri = null,
+        ?string $uri = null,
+    ) {
+        parent::__construct($page, $pageSize, $start, $end, $firstPageUri, $nextPageUri, $previousPageUri, $uri);
+    }
+
+    /** @param array<string,mixed> $data */
+    public static function fromArray(array $data): self
+    {
+        $items = [];
+        foreach ((array) ($data['keys'] ?? []) as $row) {
+            if (is_array($row)) {
+                $items[] = Key::fromArray($row);
+            }
+        }
+        [$page, $pageSize, $start, $end, $firstPageUri, $nextPageUri, $previousPageUri, $uri] = self::pageFields($data);
+
+        return new self($items, $page, $pageSize, $start, $end, $firstPageUri, $nextPageUri, $previousPageUri, $uri);
+    }
+}

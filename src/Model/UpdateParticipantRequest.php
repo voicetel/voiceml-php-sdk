@@ -14,6 +14,8 @@ final class UpdateParticipantRequest extends FormRequest
     public function __construct(
         public readonly ?bool $muted = null,
         public readonly ?bool $hold = null,
+        public readonly ?string $callSidToCoach = null,
+        public readonly ?bool $coaching = null,
     ) {
     }
 
@@ -22,6 +24,8 @@ final class UpdateParticipantRequest extends FormRequest
         return [
             'Muted' => 'muted',
             'Hold' => 'hold',
+            'CallSidToCoach' => 'callSidToCoach',
+            'Coaching' => 'coaching',
         ];
     }
 }

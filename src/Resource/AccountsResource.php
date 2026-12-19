@@ -8,6 +8,7 @@ use VoiceML\Model\Account;
 use VoiceML\Model\AccountWithKey;
 use VoiceML\Model\Balance;
 use VoiceML\Model\UpdateAccountRequest;
+use VoiceML\Transport;
 
 /**
  * `/2010-04-01/Accounts/{Sid}` — the Account resource itself, and the
@@ -15,6 +16,14 @@ use VoiceML\Model\UpdateAccountRequest;
  */
 final class AccountsResource extends Resource
 {
+    public readonly KeysResource $keys;
+
+    public function __construct(Transport $transport)
+    {
+        parent::__construct($transport);
+        $this->keys = new KeysResource($transport);
+    }
+
     public function fetch(?string $sid = null): Account
     {
         /** @var array<string,mixed> $raw */

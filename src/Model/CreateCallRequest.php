@@ -51,6 +51,8 @@ final class CreateCallRequest extends FormRequest
         public readonly ?string $byoc = null,
         public readonly ?bool $asyncAmd = null,
         public readonly ?string $callToken = null,
+        public readonly ?string $callerDisplayName = null,
+        public readonly ?string $clientNotificationUrl = null,
     ) {
     }
 
@@ -92,6 +94,8 @@ final class CreateCallRequest extends FormRequest
             'Byoc' => 'byoc',
             'AsyncAmd' => 'asyncAmd',
             'CallToken' => 'callToken',
+            'CallerDisplayName' => 'callerDisplayName',
+            'ClientNotificationUrl' => 'clientNotificationUrl',
         ];
     }
 }

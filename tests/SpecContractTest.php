@@ -8,6 +8,7 @@ use GuzzleHttp\Client as HttpClient;
 use GuzzleHttp\HandlerStack;
 use GuzzleHttp\Promise\Create;
 use GuzzleHttp\Psr7\Response;
+use PHPUnit\Framework\AssertionFailedError;
 use PHPUnit\Framework\TestCase;
 use Psr\Http\Message\RequestInterface;
 use VoiceML\Client;
@@ -21,6 +22,8 @@ final class SpecContractTest extends TestCase
     private array $covered = [];
     /** @var array<int,object> Retain references to prevent object-id reuse. */
     private array $visited = [];
+    /** @var list<string> */
+    private array $requestFailures = [];
     private string $label = '';
 
     public function testEveryOperationMatchesThePublicContract(): void
@@ -43,8 +46,13 @@ final class SpecContractTest extends TestCase
         sort($expected);
         $actual = array_keys($this->covered);
         sort($actual);
-        self::assertCount(333, $expected, 'Re-vendor and extend this test when the public operation set changes.');
-        self::assertSame($expected, $actual, 'Every spec operation must be exercised (333/333).');
+        self::assertCount(346, $expected, 'Re-vendor and extend this test when the public operation set changes.');
+        self::assertSame($expected, $actual, 'Every spec operation must be exercised (346/346).');
+        self::assertSame(
+            [],
+            $this->requestFailures,
+            "Every operation must match its request contract:\n" . implode("\n", $this->requestFailures),
+        );
     }
 
     private function crawl(object $resource, string $label): void
@@ -71,9 +79,6 @@ final class SpecContractTest extends TestCase
             $args = [];
             foreach ($method->getParameters() as $parameter) {
                 $args[$parameter->getName()] = $this->dummy($parameter->getType(), $parameter->getName(), 0);
-            }
-            if ($class->getShortName() === 'SipDomainsResource' && $method->getName() === 'create') {
-                $args['body'] = ['DomainName' => 'sip.example.com'];
             }
             $this->label = $label . '->' . $method->getName();
             $result = $method->invokeArgs($resource, $args);
@@ -124,7 +129,13 @@ final class SpecContractTest extends TestCase
     private function recordingHandler(): callable
     {
         return function (RequestInterface $request): \GuzzleHttp\Promise\PromiseInterface {
-            $this->checkRequest($request);
+            try {
+                $this->checkRequest($request);
+            } catch (AssertionFailedError $e) {
+                // Keep crawling: one bad request must not hide operation coverage or
+                // unrelated contract failures later in the resource tree.
+                $this->requestFailures[] = $this->label . ': ' . $e->getMessage();
+            }
 
             return Create::promiseFor(new Response(200, ['Content-Type' => 'application/json'], '{}'));
         };

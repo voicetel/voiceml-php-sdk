@@ -30,6 +30,8 @@ final class SipDomain implements Model
         public readonly ?string $byocTrunkSid = null,
         public readonly ?string $emergencyCallerSid = null,
         public readonly ?array $subresourceUris = null,
+        public readonly ?string $transferCallerId = null,
+        public readonly ?string $transferMode = null,
     ) {
     }
 
@@ -60,6 +62,8 @@ final class SipDomain implements Model
             subresourceUris: isset($data['subresource_uris']) && is_array($data['subresource_uris'])
                 ? array_map(static fn ($v): string => (string) $v, $data['subresource_uris'])
                 : null,
+            transferCallerId: isset($data['transfer_caller_id']) ? (string) $data['transfer_caller_id'] : null,
+            transferMode: isset($data['transfer_mode']) ? (string) $data['transfer_mode'] : null,
         );
     }
 }

@@ -19,7 +19,13 @@ final class RequestRules
             $allowed = null;
             if (str_starts_with($path, '/v1/') || str_starts_with($path, '/v2/')) {
                 $allowed = ['PageSize'];
-                if ($path === '/v1/Assistants') {
+                if ($path === '/v1/DialingPermissions/Countries') {
+                    $allowed = ['IsoCode', 'Continent', 'CountryCode', 'LowRiskNumbersEnabled',
+                        'HighRiskSpecialNumbersEnabled', 'HighRiskTollfraudNumbersEnabled',
+                        'PageSize', 'Page', 'PageToken'];
+                } elseif (preg_match('~^/v1/DialingPermissions/Countries/[^/]+/HighRiskSpecialPrefixes$~', $path) === 1) {
+                    $allowed = ['PageSize', 'Page', 'PageToken'];
+                } elseif ($path === '/v1/Assistants') {
                     $allowed = ['PageSize', 'Page', 'PageToken'];
                 } elseif (preg_match('~/Services/[^/]+/PhoneNumbers$~', $path) === 1) {
                     $allowed = ['Page', 'PageSize'];
@@ -50,7 +56,8 @@ final class RequestRules
         if (preg_match('~/SIP/Domains(?:/[^/]+)?\.json$~', $path) === 1) {
             self::keys($form, ['DomainName', 'FriendlyName', 'VoiceUrl', 'VoiceMethod', 'VoiceFallbackUrl',
                 'VoiceFallbackMethod', 'VoiceStatusCallbackUrl', 'VoiceStatusCallbackMethod', 'SipRegistration',
-                'Secure', 'EmergencyCallingEnabled', 'ByocTrunkSid', 'EmergencyCallerSid']);
+                'Secure', 'EmergencyCallingEnabled', 'ByocTrunkSid', 'EmergencyCallerSid',
+                'TransferCallerId', 'TransferMode']);
         } elseif (preg_match('~/SIP/.+/IpAddresses/[^/]+\.json$~', $path) === 1) {
             self::keys($form, ['FriendlyName', 'IpAddress', 'CidrPrefixLength']);
         }

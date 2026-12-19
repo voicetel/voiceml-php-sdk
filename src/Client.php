@@ -15,6 +15,7 @@ use VoiceML\Resource\ConversationsV1Resource;
 use VoiceML\Resource\DiagnosticsResource;
 use VoiceML\Resource\ExportsResource;
 use VoiceML\Resource\IncomingPhoneNumbersResource;
+use VoiceML\Resource\KeysResource;
 use VoiceML\Resource\MessagesResource;
 use VoiceML\Resource\MessagingV1Resource;
 use VoiceML\Resource\NotificationsResource;
@@ -72,6 +73,7 @@ final class Client
     public readonly AssistantsV1Resource $assistantsV1;
     public readonly DiagnosticsResource $diagnostics;
     public readonly AccountsResource $accounts;
+    public readonly KeysResource $keys;
     public readonly OutgoingCallerIdsResource $outgoingCallerIds;
     public readonly TranscriptionsResource $transcriptions;
     public readonly ExportsResource $exports;
@@ -141,6 +143,7 @@ final class Client
         $this->assistantsV1 = new AssistantsV1Resource($this->transport);
         $this->diagnostics = new DiagnosticsResource($this->transport);
         $this->accounts = new AccountsResource($this->transport);
+        $this->keys = $this->accounts->keys;
         $this->outgoingCallerIds = new OutgoingCallerIdsResource($this->transport);
         $this->transcriptions = new TranscriptionsResource($this->transport);
         $this->exports = new ExportsResource($this->transport);

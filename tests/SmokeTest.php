@@ -262,7 +262,7 @@ final class SmokeTest extends TestCase
         ]);
 
         $this->expectException(NotImplementedApiException::class);
-        $bag['client']->calls->sendUserDefinedMessage(self::CALL_SID, ['foo' => 'bar']);
+        $bag['client']->calls->sendUserDefinedMessage(self::CALL_SID, ['Content' => '{}']);
     }
 
     public function testErrorMapping409(): void
