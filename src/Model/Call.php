@@ -47,6 +47,7 @@ final class Call implements Model
         public readonly ?string $queueTime = null,
         public readonly ?string $trunkSid = null,
         public readonly ?array $subresourceUris = null,
+        public readonly ?string $stirVerstat = null,
     ) {
     }
 
@@ -95,6 +96,7 @@ final class Call implements Model
             queueTime: isset($data['queue_time']) ? (string) $data['queue_time'] : null,
             trunkSid: isset($data['trunk_sid']) ? (string) $data['trunk_sid'] : null,
             subresourceUris: $subresourceUris,
+            stirVerstat: isset($data['stir_verstat']) ? (string) $data['stir_verstat'] : null,
         );
     }
 }

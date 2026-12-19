@@ -4,22 +4,27 @@ declare(strict_types=1);
 
 namespace VoiceML\Resource;
 
+use VoiceML\Model\CreateSipDomainRequest;
 use VoiceML\Model\SipCredentialListMappingList;
 use VoiceML\Model\SipDomain;
 use VoiceML\Model\SipDomainList;
 use VoiceML\Model\SipDomainMapping;
+use VoiceML\Model\SipDomainRecording;
 use VoiceML\Model\SipIpAccessControlListMappingList;
+use VoiceML\Model\UpdateSipDomainRecordingRequest;
+use VoiceML\Model\UpdateSipDomainRequest;
 
 /**
  * `/SIP/Domains` + the four mapping endpoints (historical + Auth/Calls + Auth/Registrations).
  */
 final class SipDomainsResource extends Resource
 {
-    /** @param array<string,mixed> $body */
-    public function create(array $body): SipDomain
+    /** @param array<string,mixed>|CreateSipDomainRequest $body */
+    public function create(array|CreateSipDomainRequest $body): SipDomain
     {
+        $form = $body instanceof CreateSipDomainRequest ? $body->toForm() : $body;
         /** @var array<string,mixed> $raw */
-        $raw = $this->transport->request('POST', $this->path('SIP', 'Domains'), null, $body);
+        $raw = $this->transport->request('POST', $this->path('SIP', 'Domains'), null, $form);
         return SipDomain::fromArray($raw);
     }
 
@@ -38,17 +43,41 @@ final class SipDomainsResource extends Resource
         return SipDomain::fromArray($raw);
     }
 
-    /** @param array<string,mixed> $body */
-    public function update(string $domainSid, array $body): SipDomain
+    /** @param array<string,mixed>|UpdateSipDomainRequest $body */
+    public function update(string $domainSid, array|UpdateSipDomainRequest $body): SipDomain
     {
+        $form = $body instanceof UpdateSipDomainRequest ? $body->toForm() : $body;
         /** @var array<string,mixed> $raw */
-        $raw = $this->transport->request('POST', $this->path('SIP', 'Domains', $domainSid), null, $body);
+        $raw = $this->transport->request('POST', $this->path('SIP', 'Domains', $domainSid), null, $form);
         return SipDomain::fromArray($raw);
     }
 
     public function delete(string $domainSid): void
     {
         $this->transport->request('DELETE', $this->path('SIP', 'Domains', $domainSid));
+    }
+
+    public function fetchRecording(string $domainSid): SipDomainRecording
+    {
+        /** @var array<string,mixed> $raw */
+        $raw = $this->transport->request('GET', $this->path('SIP', 'Domains', $domainSid, 'Recording'));
+        return SipDomainRecording::fromArray($raw);
+    }
+
+    /** @param array<string,mixed>|UpdateSipDomainRecordingRequest $body */
+    public function updateRecording(
+        string $domainSid,
+        array|UpdateSipDomainRecordingRequest $body,
+    ): SipDomainRecording {
+        $form = $body instanceof UpdateSipDomainRecordingRequest ? $body->toForm() : $body;
+        /** @var array<string,mixed> $raw */
+        $raw = $this->transport->request(
+            'POST',
+            $this->path('SIP', 'Domains', $domainSid, 'Recording'),
+            null,
+            $form,
+        );
+        return SipDomainRecording::fromArray($raw);
     }
 
     // --- Historical CredentialList mappings ----------------------------------

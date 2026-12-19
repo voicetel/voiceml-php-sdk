@@ -23,6 +23,10 @@ final class CreateParticipantRequest
         public readonly ?string $conferenceStatusCallback = null,
         public readonly ?string $conferenceStatusCallbackMethod = null,
         public readonly ?string $conferenceStatusCallbackEvent = null,
+        public readonly ?string $callSidToCoach = null,
+        public readonly ?string $clientNotificationUrl = null,
+        public readonly ?bool $coaching = null,
+        public readonly ?int $timeLimit = null,
     ) {
     }
 
@@ -45,6 +49,10 @@ final class CreateParticipantRequest
             'ConferenceStatusCallback' => $this->conferenceStatusCallback,
             'ConferenceStatusCallbackMethod' => $this->conferenceStatusCallbackMethod,
             'ConferenceStatusCallbackEvent' => $this->conferenceStatusCallbackEvent,
+            'CallSidToCoach' => $this->callSidToCoach,
+            'ClientNotificationUrl' => $this->clientNotificationUrl,
+            'Coaching' => $this->coaching,
+            'TimeLimit' => $this->timeLimit,
         ];
     }
 }
