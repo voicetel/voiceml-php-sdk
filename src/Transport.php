@@ -468,19 +468,60 @@ final class Transport
     /**
      * Resolve a page link (`next_page_uri` / `meta.next_page_url`) to a path this
      * transport can request. Relative URIs resolve against the transport's scheme
-     * and host; absolute URIs must match it or an {@see ApiException} is raised.
+     * and host. Absolute URIs must match it or name the canonical product origin;
+     * canonical links are rewritten to the configured VoiceML product origin.
+     * Every other foreign origin raises an {@see ApiException} before a request.
      */
     private function resolvePageUri(string $uri): string
     {
         $resolved = $this->absUrl($uri);
-        if (!$this->isSameOrigin($this->baseUrl, $resolved)) {
+        if ($this->isSameOrigin($this->baseUrl, $resolved)) {
+            return $resolved;
+        }
+
+        $canonical = $this->resolveCanonicalProductPageUri($resolved);
+        if ($canonical === null) {
             throw new ApiException(
                 'refusing to follow a page link to a different host: ' . $uri,
                 statusCode: 0,
             );
         }
 
-        return $resolved;
+        return $canonical;
+    }
+
+    /**
+     * The server emits Twilio's canonical product origins in continuation links.
+     * Accept only their exact HTTPS authority and replace its scheme, host and
+     * port with the configured VoiceML product origin. Path, query and fragment
+     * remain untouched, and credentials are sent only to that configured origin.
+     */
+    private function resolveCanonicalProductPageUri(string $resolved): ?string
+    {
+        $page = new Uri($resolved);
+        if ($page->getScheme() !== 'https' || $page->getUserInfo() !== ''
+            || ($page->getPort() !== null && $page->getPort() !== 443)) {
+            return null;
+        }
+
+        $productOrigins = [
+            'voice.twilio.com' => $this->options->baseUrl,
+            'monitor.twilio.com' => $this->options->baseUrl,
+            'pricing.twilio.com' => $this->options->baseUrl,
+            'messaging.twilio.com' => $this->options->messagingBaseUrl,
+            'conversations.twilio.com' => $this->options->conversationsBaseUrl,
+        ];
+        $productOrigin = $productOrigins[strtolower($page->getHost())] ?? null;
+        if ($productOrigin === null) {
+            return null;
+        }
+
+        $origin = new Uri($productOrigin);
+
+        return (string) $page
+            ->withScheme($origin->getScheme())
+            ->withHost($origin->getHost())
+            ->withPort($origin->getPort());
     }
 
     private function resolveRedirect(string $currentUrl, string $location): string
