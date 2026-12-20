@@ -22,11 +22,11 @@ namespace VoiceML\Model;
 final class IncomingPhoneNumber implements Model
 {
     public function __construct(
-        public readonly string $sid,
-        public readonly string $accountSid,
-        public readonly string $phoneNumber,
-        public readonly string $apiVersion,
-        public readonly string $uri,
+        public readonly ?string $sid,
+        public readonly ?string $accountSid,
+        public readonly ?string $phoneNumber,
+        public readonly ?string $apiVersion,
+        public readonly ?string $uri,
         public readonly ?IncomingPhoneNumberCapabilities $capabilities,
         public readonly ?string $friendlyName = null,
         public readonly ?string $voiceUrl = null,
@@ -74,11 +74,11 @@ final class IncomingPhoneNumber implements Model
         }
 
         return new self(
-            sid: (string) ($data['sid'] ?? ''),
-            accountSid: (string) ($data['account_sid'] ?? ''),
-            phoneNumber: (string) ($data['phone_number'] ?? ''),
-            apiVersion: (string) ($data['api_version'] ?? ''),
-            uri: (string) ($data['uri'] ?? ''),
+            sid: isset($data['sid']) ? (string) $data['sid'] : null,
+            accountSid: isset($data['account_sid']) ? (string) $data['account_sid'] : null,
+            phoneNumber: isset($data['phone_number']) ? (string) $data['phone_number'] : null,
+            apiVersion: isset($data['api_version']) ? (string) $data['api_version'] : null,
+            uri: isset($data['uri']) ? (string) $data['uri'] : null,
             capabilities: $capabilities,
             friendlyName: isset($data['friendly_name']) ? (string) $data['friendly_name'] : null,
             voiceUrl: isset($data['voice_url']) ? (string) $data['voice_url'] : null,

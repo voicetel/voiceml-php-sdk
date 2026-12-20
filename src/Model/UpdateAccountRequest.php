@@ -33,6 +33,7 @@ final class UpdateAccountRequest extends FormRequest
         public readonly ?string $awsSecretAccessKey = null,
         public readonly ?string $awsKmsKeyId = null,
         public readonly ?string $allowCidr = null,
+        public readonly ?bool $retentionBackupEnabled = null,
     ) {
     }
 
@@ -59,6 +60,7 @@ final class UpdateAccountRequest extends FormRequest
             'AwsSecretAccessKey' => 'awsSecretAccessKey',
             'AwsKmsKeyId' => 'awsKmsKeyId',
             'AllowCidr' => 'allowCidr',
+            'RetentionBackupEnabled' => 'retentionBackupEnabled',
         ];
     }
 }

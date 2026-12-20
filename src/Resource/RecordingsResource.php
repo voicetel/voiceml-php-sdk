@@ -62,10 +62,18 @@ final class RecordingsResource extends Resource
      *   * `200 OK` — local file present.
      *   * `302 Found` — archived to S3; the SDK follows the presigned URL.
      *   * `410 Gone` — local file gone AND no S3 key. Raises {@see \VoiceML\Exception\GoneException}.
+     *
+     * `$requestedChannels` picks the channel presentation: `2` serves the
+     * dual-channel file (400, error 16113, when the recording has none), `1` a
+     * mono downmix; null serves the presentation the recording was created with.
      */
-    public function getAudio(string $recordingSid): RecordingAudio
+    public function getAudio(string $recordingSid, ?int $requestedChannels = null): RecordingAudio
     {
-        $result = $this->transport->fetchBytes($this->pathRaw('Recordings', $recordingSid) . '.wav');
+        $path = $this->pathRaw('Recordings', $recordingSid) . '.wav';
+        if ($requestedChannels !== null) {
+            $path .= '?' . http_build_query(['RequestedChannels' => $requestedChannels]);
+        }
+        $result = $this->transport->fetchBytes($path);
 
         $headers = $result['headers'];
         $contentType = 'application/octet-stream';

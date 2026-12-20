@@ -53,6 +53,9 @@ use VoiceML\Resource\MonitorAlertsResource;
  * For drop-in compatibility with the Twilio PHP SDK's `$authToken` constructor argument,
  * the credential can also be passed as `authToken:` — it is treated as an alias for
  * `apiKey:`. Passing both raises {@see \VoiceML\Exception\ConfigurationException}.
+ *
+ * `idempotencyKey:` sends that `Idempotency-Key` header on every POST the client makes;
+ * prefer a per-operation key with {@see Client::withIdempotencyKey()}.
  */
 final class Client
 {
@@ -96,6 +99,7 @@ final class Client
         ?string $authToken = null,
         ?string $messagingBaseUrl = null,
         ?string $conversationsBaseUrl = null,
+        ?string $idempotencyKey = null,
     ) {
         if ($apiKey !== null && $authToken !== null) {
             throw new ConfigurationException(
@@ -118,7 +122,7 @@ final class Client
             messagingBaseUrl: $messagingBaseUrl,
             conversationsBaseUrl: $conversationsBaseUrl,
         );
-        $this->transport = new Transport($this->options);
+        $this->transport = new Transport($this->options, null, null, $idempotencyKey);
 
         // Conversations and Messaging Service ride their own product subdomains
         // (conversations.voicetel.com / messaging.voicetel.com). The scoped
@@ -168,6 +172,45 @@ final class Client
             messagingBaseUrl: $options->messagingBaseUrl,
             conversationsBaseUrl: $options->conversationsBaseUrl,
         );
+    }
+
+    /**
+     * Return a new client whose every POST carries `Idempotency-Key: $key`.
+     *
+     * ```php
+     * $call = $client->withIdempotencyKey('order-1234-call')->calls->create($request);
+     * ```
+     *
+     * The original client is unchanged; the new one has the same options
+     * (including an injected HTTP client). The server replays the first
+     * 2xx/3xx/4xx response to a repeat POST with the same key and identical
+     * body for up to 24 hours; reusing the key with a different body answers
+     * 409 (error 20040). Keys are scoped to the account, so use one per logical
+     * operation. The header alone does not make retries safe; the retry policy
+     * is unchanged. See {@see Transport::withIdempotencyKey()}.
+     *
+     * @throws ConfigurationException when `$key` is empty.
+     */
+    public function withIdempotencyKey(string $key): self
+    {
+        return new self(
+            accountSid: $this->options->accountSid,
+            apiKey: $this->options->apiKey,
+            baseUrl: $this->options->baseUrl,
+            timeout: $this->options->timeout,
+            maxRetries: $this->options->maxRetries,
+            userAgent: $this->options->userAgent,
+            httpClient: $this->options->httpClient,
+            messagingBaseUrl: $this->options->messagingBaseUrl,
+            conversationsBaseUrl: $this->options->conversationsBaseUrl,
+            idempotencyKey: $key,
+        );
+    }
+
+    /** The `Idempotency-Key` this client sends on POSTs, or null. */
+    public function idempotencyKey(): ?string
+    {
+        return $this->transport->idempotencyKey();
     }
 
     public function accountSid(): string

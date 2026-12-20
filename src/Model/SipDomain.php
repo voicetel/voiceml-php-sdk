@@ -9,13 +9,13 @@ final class SipDomain implements Model
 {
     /** @param array<string,string>|null $subresourceUris */
     public function __construct(
-        public readonly string $sid,
-        public readonly string $accountSid,
-        public readonly string $domainName,
-        public readonly string $apiVersion,
-        public readonly string $dateCreated,
-        public readonly string $dateUpdated,
-        public readonly string $uri,
+        public readonly ?string $sid,
+        public readonly ?string $accountSid,
+        public readonly ?string $domainName,
+        public readonly ?string $apiVersion,
+        public readonly ?string $dateCreated,
+        public readonly ?string $dateUpdated,
+        public readonly ?string $uri,
         public readonly ?string $friendlyName = null,
         public readonly ?string $authType = null,
         public readonly ?string $voiceUrl = null,
@@ -39,13 +39,13 @@ final class SipDomain implements Model
     public static function fromArray(array $data): self
     {
         return new self(
-            sid: (string) ($data['sid'] ?? ''),
-            accountSid: (string) ($data['account_sid'] ?? ''),
-            domainName: (string) ($data['domain_name'] ?? ''),
-            apiVersion: (string) ($data['api_version'] ?? ''),
-            dateCreated: (string) ($data['date_created'] ?? ''),
-            dateUpdated: (string) ($data['date_updated'] ?? ''),
-            uri: (string) ($data['uri'] ?? ''),
+            sid: isset($data['sid']) ? (string) $data['sid'] : null,
+            accountSid: isset($data['account_sid']) ? (string) $data['account_sid'] : null,
+            domainName: isset($data['domain_name']) ? (string) $data['domain_name'] : null,
+            apiVersion: isset($data['api_version']) ? (string) $data['api_version'] : null,
+            dateCreated: isset($data['date_created']) ? (string) $data['date_created'] : null,
+            dateUpdated: isset($data['date_updated']) ? (string) $data['date_updated'] : null,
+            uri: isset($data['uri']) ? (string) $data['uri'] : null,
             friendlyName: isset($data['friendly_name']) ? (string) $data['friendly_name'] : null,
             authType: isset($data['auth_type']) ? (string) $data['auth_type'] : null,
             voiceUrl: isset($data['voice_url']) ? (string) $data['voice_url'] : null,

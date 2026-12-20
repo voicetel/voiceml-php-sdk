@@ -7,7 +7,7 @@ namespace VoiceML\Model;
 /**
  * Body for `POST /Queues`. Idempotent on `FriendlyName`.
  *
- * `maxSize` of `0` means unlimited (Twilio default).
+ * `maxSize` is the maximum number of calls allowed in the queue (1-5000); omitted = 1000 (Twilio's default).
  */
 final class CreateQueueRequest extends FormRequest
 {

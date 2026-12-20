@@ -19,4 +19,6 @@ jobs:
           php-version: '8.3'
           extensions: mbstring, xml, curl
       - run: composer install --no-progress --no-interaction
-      - run: vendor/bin/phpunit
+      - run: vendor/bin/phpunit --fail-on-all-issues --display-all-issues
+        env:
+          VOICEML_CONFORMANCE_FIXTURES: ${{ github.workspace }}/tests/fixtures/conformance

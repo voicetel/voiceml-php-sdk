@@ -2,10 +2,10 @@
 
 The official PHP client for the [VoiceML REST API](https://voicetel.com/docs/api/v0.9/voiceml/) — Twilio-compatible outbound voice and answering-machine-detection from VoiceTel, with modern PHP 8.1+ ergonomics and battle-tested Guzzle transport.
 
-![Version](https://img.shields.io/badge/version-0.9.5-blue)
+![Version](https://img.shields.io/badge/version-0.9.8-blue)
 ![PHP](https://img.shields.io/badge/php-%E2%89%A58.1-blue)
 ![License](https://img.shields.io/badge/license-MIT%20%2B%20Commons%20Clause-green)
-![Tests](https://img.shields.io/badge/tests-110%20unit-brightgreen)
+![Tests](https://img.shields.io/badge/tests-1210-brightgreen)
 ![Typed](https://img.shields.io/badge/typed-readonly%20properties-blue)
 
 ## 📚 Table of Contents
@@ -19,6 +19,7 @@ The official PHP client for the [VoiceML REST API](https://voicetel.com/docs/api
 - [Pagination](#-pagination)
 - [Migration from twilio-php](#-migration-from-twilio-php)
 - [Rate Limits](#%EF%B8%8F-rate-limits)
+- [Idempotency keys](#-idempotency-keys)
 - [Development](#%EF%B8%8F-development)
 - [API Documentation](#-api-documentation)
 - [Contributors](#-contributors)
@@ -54,8 +55,9 @@ The official PHP client for the [VoiceML REST API](https://voicetel.com/docs/api
 - **Diagnostics** — `/health` deep probe, OpenAPI spec.
 
 ### 🧪 Tested
-- **110 unit tests** with mocked Guzzle handlers — every method and every error path exercised, no network in CI.
-- **Conformance test suite** that validates wire shapes against the published OpenAPI document — spec drift gets caught at parse time.
+- **1210 tests** with mocked Guzzle handlers — every method and every error path exercised, no network in CI.
+- **Contract tests** against the vendored OpenAPI document: every one of the 346 operations is exercised and checked against its declared query and body fields, and every response field declared nullable is checked to decode `null`.
+- **Conformance corpus** of 229 recorded responses (`tests/fixtures/conformance`) decoded on every run.
 
 ### 📦 Clean Distribution
 - Zero codegen footprint — every byte hand-written.
@@ -198,6 +200,13 @@ file_put_contents("{$recordingSid}.wav", $audio->content);
 
 If the recording is gone (no local file and no S3 key), `GoneException` is raised.
 
+Pass `requestedChannels: 2` for the dual-channel file (400, error 16113, when the
+recording has none) or `requestedChannels: 1` for a mono downmix:
+
+```php
+$dual = $client->recordings->getAudio($recordingSid, requestedChannels: 2);
+```
+
 ## 🚨 Error Handling
 
 All HTTP errors extend `VoiceML\Exception\ApiException`, which extends `VoiceML\Exception\VoiceMLException` (a `RuntimeException`). Catch broadly or narrowly:
@@ -291,6 +300,23 @@ $client = new VoiceML\Client(
 );
 ```
 
+## 🔑 Idempotency keys
+
+POSTs accept an optional `Idempotency-Key` header. A client from
+`withIdempotencyKey()` sends it on every POST (other methods are unchanged);
+the original client is not modified:
+
+```php
+$call = $client->withIdempotencyKey('order-1234-call')->calls->create($request);
+```
+
+The server replays the first 2xx, 3xx or 4xx response to a repeat POST with
+the same key and identical body for up to 24 hours. Reusing the key with a
+different body answers 409 (error 20040, `ConflictException`). Keys are scoped
+to the account, not the URL, so use one per logical operation. The header alone
+does not make retries safe or execution exactly-once, and the SDK's retry
+policy is unchanged.
+
 ## 🛠️ Development
 
 ```bash
@@ -301,8 +327,12 @@ composer install
 # Unit tests (fast, no network)
 vendor/bin/phpunit
 
-# Conformance test (OpenAPI shape coverage)
-vendor/bin/phpunit tests/ConformanceTest.php
+# Full suite with the vendored conformance corpus (what CI runs)
+VOICEML_CONFORMANCE_FIXTURES=tests/fixtures/conformance \
+    vendor/bin/phpunit --fail-on-all-issues --display-all-issues
+
+# Static analysis
+vendor/bin/phpstan analyse --no-progress
 ```
 
 ## 📖 API Documentation

@@ -10,7 +10,7 @@ namespace VoiceML\Model;
 final class SipRegistration implements Model
 {
     /**
-     * @param list<string> $contacts
+     * @param list<SipRegistrationContact> $contacts
      * @param array<string,mixed>|null $activeCall
      */
     public function __construct(
@@ -32,10 +32,13 @@ final class SipRegistration implements Model
      */
     public static function fromArray(array $data): self
     {
-        /** @var list<string> $contacts */
-        $contacts = isset($data['contacts']) && is_array($data['contacts'])
-            ? array_map(static fn ($v): string => (string) $v, $data['contacts'])
-            : [];
+        $contacts = [];
+        foreach (isset($data['contacts']) && is_array($data['contacts']) ? $data['contacts'] : [] as $row) {
+            if (is_array($row)) {
+                /** @var array<string,mixed> $row */
+                $contacts[] = SipRegistrationContact::fromArray($row);
+            }
+        }
         /** @var array<string,mixed>|null $activeCall */
         $activeCall = isset($data['active_call']) && is_array($data['active_call']) ? $data['active_call'] : null;
 
