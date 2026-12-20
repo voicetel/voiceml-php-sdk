@@ -7,15 +7,15 @@ namespace VoiceML\Model;
 final class Application implements Model
 {
     public function __construct(
-        public readonly string $sid,
-        public readonly string $accountSid,
-        public readonly string $friendlyName,
-        public readonly string $apiVersion,
-        public readonly string $voiceUrl,
-        public readonly bool $voiceCallerIdLookup,
-        public readonly string $dateCreated,
-        public readonly string $dateUpdated,
-        public readonly string $uri,
+        public readonly ?string $sid,
+        public readonly ?string $accountSid,
+        public readonly ?string $friendlyName,
+        public readonly ?string $apiVersion,
+        public readonly ?string $voiceUrl,
+        public readonly ?bool $voiceCallerIdLookup,
+        public readonly ?string $dateCreated,
+        public readonly ?string $dateUpdated,
+        public readonly ?string $uri,
         public readonly ?string $voiceMethod = null,
         public readonly ?string $voiceFallbackUrl = null,
         public readonly ?string $voiceFallbackMethod = null,
@@ -28,6 +28,7 @@ final class Application implements Model
         public readonly ?string $smsFallbackMethod = null,
         public readonly ?string $messageStatusCallback = null,
         public readonly ?string $smsStatusCallback = null,
+        public readonly ?bool $publicApplicationConnectEnabled = null,
     ) {
     }
 
@@ -37,15 +38,15 @@ final class Application implements Model
     public static function fromArray(array $data): self
     {
         return new self(
-            sid: (string) ($data['sid'] ?? ''),
-            accountSid: (string) ($data['account_sid'] ?? ''),
-            friendlyName: (string) ($data['friendly_name'] ?? ''),
-            apiVersion: (string) ($data['api_version'] ?? ''),
-            voiceUrl: (string) ($data['voice_url'] ?? ''),
-            voiceCallerIdLookup: (bool) ($data['voice_caller_id_lookup'] ?? false),
-            dateCreated: (string) ($data['date_created'] ?? ''),
-            dateUpdated: (string) ($data['date_updated'] ?? ''),
-            uri: (string) ($data['uri'] ?? ''),
+            sid: isset($data['sid']) ? (string) $data['sid'] : null,
+            accountSid: isset($data['account_sid']) ? (string) $data['account_sid'] : null,
+            friendlyName: isset($data['friendly_name']) ? (string) $data['friendly_name'] : null,
+            apiVersion: isset($data['api_version']) ? (string) $data['api_version'] : null,
+            voiceUrl: isset($data['voice_url']) ? (string) $data['voice_url'] : null,
+            voiceCallerIdLookup: isset($data['voice_caller_id_lookup']) ? (bool) $data['voice_caller_id_lookup'] : null,
+            dateCreated: isset($data['date_created']) ? (string) $data['date_created'] : null,
+            dateUpdated: isset($data['date_updated']) ? (string) $data['date_updated'] : null,
+            uri: isset($data['uri']) ? (string) $data['uri'] : null,
             voiceMethod: isset($data['voice_method']) ? (string) $data['voice_method'] : null,
             voiceFallbackUrl: isset($data['voice_fallback_url']) ? (string) $data['voice_fallback_url'] : null,
             voiceFallbackMethod: isset($data['voice_fallback_method']) ? (string) $data['voice_fallback_method'] : null,
@@ -58,6 +59,8 @@ final class Application implements Model
             smsFallbackMethod: isset($data['sms_fallback_method']) ? (string) $data['sms_fallback_method'] : null,
             messageStatusCallback: isset($data['message_status_callback']) ? (string) $data['message_status_callback'] : null,
             smsStatusCallback: isset($data['sms_status_callback']) ? (string) $data['sms_status_callback'] : null,
+            publicApplicationConnectEnabled: isset($data['public_application_connect_enabled'])
+                ? (bool) $data['public_application_connect_enabled'] : null,
         );
     }
 }

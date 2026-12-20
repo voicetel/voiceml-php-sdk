@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace VoiceML\Model;
 
 /**
- * Body for `POST /Queues/{sid}`. `maxSize` of `0` means unlimited (Twilio default).
+ * Body for `POST /Queues/{sid}`. `maxSize` is the maximum number of calls allowed in the queue (1-5000); omitted leaves it unchanged.
  */
 final class UpdateQueueRequest extends FormRequest
 {

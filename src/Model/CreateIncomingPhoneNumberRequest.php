@@ -25,6 +25,7 @@ final class CreateIncomingPhoneNumberRequest extends FormRequest
         public readonly ?string $voiceApplicationSid = null,
         public readonly ?string $statusCallback = null,
         public readonly ?string $statusCallbackMethod = null,
+        public readonly ?bool $voiceCallerIdLookup = null,
     ) {
     }
 
@@ -44,6 +45,7 @@ final class CreateIncomingPhoneNumberRequest extends FormRequest
             'VoiceApplicationSid' => 'voiceApplicationSid',
             'StatusCallback' => 'statusCallback',
             'StatusCallbackMethod' => 'statusCallbackMethod',
+            'VoiceCallerIdLookup' => 'voiceCallerIdLookup',
         ];
     }
 }

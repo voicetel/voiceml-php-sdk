@@ -18,6 +18,7 @@ use Psr\Http\Message\ResponseInterface;
 use VoiceML\Exception\ApiException;
 use VoiceML\Exception\AuthenticationException;
 use VoiceML\Exception\BadRequestException;
+use VoiceML\Exception\ConfigurationException;
 use VoiceML\Exception\ConflictException;
 use VoiceML\Exception\GoneException;
 use VoiceML\Exception\NotFoundException;
@@ -60,6 +61,7 @@ final class Transport
 
     private readonly ClientInterface $http;
     private readonly string $baseUrl;
+    private readonly ?string $idempotencyKey;
 
     /**
      * @param string|null           $baseUrl Effective base URL for this transport. Defaults to
@@ -68,12 +70,19 @@ final class Transport
      * @param ClientInterface|null  $http    Shared underlying HTTP client. When null a fresh Guzzle
      *                                       client is created. {@see forBaseUrl()} reuses the existing
      *                                       one so connection pooling and injected mocks are shared.
+     * @param string|null           $idempotencyKey Sent as the `Idempotency-Key` header on every POST
+     *                                       this transport makes. See {@see withIdempotencyKey()}.
      */
     public function __construct(
         private readonly ClientOptions $options,
         ?string $baseUrl = null,
         ?ClientInterface $http = null,
+        ?string $idempotencyKey = null,
     ) {
+        if ($idempotencyKey === '') {
+            throw new ConfigurationException('Idempotency-Key must not be empty');
+        }
+        $this->idempotencyKey = $idempotencyKey;
         $this->baseUrl = rtrim($baseUrl ?? $options->baseUrl, '/');
         $this->http = $http ?? $options->httpClient ?? new GuzzleClient([
             'base_uri' => $this->baseUrl . '/',
@@ -109,7 +118,28 @@ final class Transport
      */
     public function forBaseUrl(string $baseUrl): self
     {
-        return new self($this->options, $baseUrl, $this->http);
+        return new self($this->options, $baseUrl, $this->http, $this->idempotencyKey);
+    }
+
+    /**
+     * Return a transport on the same base URL and HTTP client that sends
+     * `Idempotency-Key: $key` on every POST (other methods are unchanged).
+     *
+     * The server replays the first 2xx/3xx/4xx response to a repeat POST with
+     * the same key and identical body for up to 24 hours, and answers 409
+     * (error 20040, {@see ConflictException}) when the key is reused with a
+     * different body. Keys are scoped to the account, not the URL: use a
+     * distinct key per logical operation. The header alone does not make
+     * retries safe or execution exactly-once; the retry policy is unchanged.
+     */
+    public function withIdempotencyKey(string $key): self
+    {
+        return new self($this->options, $this->baseUrl, $this->http, $key);
+    }
+
+    public function idempotencyKey(): ?string
+    {
+        return $this->idempotencyKey;
     }
 
     public function accountSid(): string
@@ -166,7 +196,7 @@ final class Transport
         $response = $this->send(
             $method,
             $this->absUrl($path),
-            $this->buildRequestOptions($query, $form, $json),
+            $this->buildRequestOptions($query, $form, $json, idempotent: strtoupper($method) === 'POST'),
         );
 
         return $this->parseResponse($response);
@@ -273,6 +303,7 @@ final class Transport
         ?array $form,
         mixed $json,
         bool $authenticated = true,
+        bool $idempotent = false,
     ): array {
         $options = [
             RequestOptions::AUTH => null,
@@ -283,6 +314,9 @@ final class Transport
         ];
         if ($authenticated) {
             $options[RequestOptions::AUTH] = [$this->options->accountSid, $this->options->apiKey];
+        }
+        if ($idempotent && $this->idempotencyKey !== null) {
+            $options[RequestOptions::HEADERS]['Idempotency-Key'] = $this->idempotencyKey;
         }
 
         if ($query !== null) {

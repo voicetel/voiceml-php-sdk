@@ -10,12 +10,12 @@ namespace VoiceML\Model;
 final class MessageFeedback implements Model
 {
     public function __construct(
-        public readonly string $accountSid,
-        public readonly string $messageSid,
+        public readonly ?string $accountSid,
+        public readonly ?string $messageSid,
         public readonly string $outcome,
-        public readonly string $dateCreated,
-        public readonly string $dateUpdated,
-        public readonly string $uri,
+        public readonly ?string $dateCreated,
+        public readonly ?string $dateUpdated,
+        public readonly ?string $uri,
     ) {
     }
 
@@ -25,12 +25,12 @@ final class MessageFeedback implements Model
     public static function fromArray(array $data): self
     {
         return new self(
-            accountSid: (string) ($data['account_sid'] ?? ''),
-            messageSid: (string) ($data['message_sid'] ?? ''),
+            accountSid: isset($data['account_sid']) ? (string) $data['account_sid'] : null,
+            messageSid: isset($data['message_sid']) ? (string) $data['message_sid'] : null,
             outcome: (string) ($data['outcome'] ?? ''),
-            dateCreated: (string) ($data['date_created'] ?? ''),
-            dateUpdated: (string) ($data['date_updated'] ?? ''),
-            uri: (string) ($data['uri'] ?? ''),
+            dateCreated: isset($data['date_created']) ? (string) $data['date_created'] : null,
+            dateUpdated: isset($data['date_updated']) ? (string) $data['date_updated'] : null,
+            uri: isset($data['uri']) ? (string) $data['uri'] : null,
         );
     }
 }

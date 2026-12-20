@@ -11,9 +11,9 @@ final class Recording implements Model
      * @param array<string,mixed>|null $subresourceUris
      */
     public function __construct(
-        public readonly string $sid,
-        public readonly string $accountSid,
-        public readonly string $callSid,
+        public readonly ?string $sid,
+        public readonly ?string $accountSid,
+        public readonly ?string $callSid,
         public readonly string $status,
         public readonly ?string $conferenceSid = null,
         public readonly ?string $source = null,
@@ -49,9 +49,9 @@ final class Recording implements Model
             : null;
 
         return new self(
-            sid: (string) ($data['sid'] ?? ''),
-            accountSid: (string) ($data['account_sid'] ?? ''),
-            callSid: (string) ($data['call_sid'] ?? ''),
+            sid: isset($data['sid']) ? (string) $data['sid'] : null,
+            accountSid: isset($data['account_sid']) ? (string) $data['account_sid'] : null,
+            callSid: isset($data['call_sid']) ? (string) $data['call_sid'] : null,
             status: (string) ($data['status'] ?? ''),
             conferenceSid: isset($data['conference_sid']) ? (string) $data['conference_sid'] : null,
             source: isset($data['source']) ? (string) $data['source'] : null,

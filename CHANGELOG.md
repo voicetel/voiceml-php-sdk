@@ -1,5 +1,68 @@
 # Changelog
 
+## [0.9.8] - 2026-12-20
+
+Built against the canonical OpenAPI 0.9.8 document (vendored byte-for-byte as
+`tests/fixtures/voiceml-openapi.json`, SHA-256
+`fb28d1cd363954d85cfb46583a750806ecd475acfcad58f484e4f41aba2e9e1f`). It
+includes the 0.9.6 and 0.9.7 fixture syncs, which were never published.
+
+### Breaking changes
+- **Nullable response fields**: every response property the API declares as
+  nullable is now a nullable PHP property that decodes `null` (or an absent
+  field) to `null`, instead of `''`, `false` or `'0'`. This touches 175
+  fields across 30 models, mostly `sid`, `account_sid`, `date_created`,
+  `date_updated`, `uri` and similar identifiers (for example `Call::$sid`
+  is now `?string`).
+- **Pricing**: `PricingPhoneNumberCountry::$phoneNumberPrices` is
+  `?array` and `null` for an IsoCountry with no pricing data, which the
+  server answers with an all-null 200 body (#721).
+- **SIP registrations**: `SipRegistration::$contacts` is a list of the new
+  `SipRegistrationContact` model (`contact`, `registered`, `expiresAt`,
+  `received`, `socket`, `userAgent`). The objects the API returns were
+  previously cast to strings.
+
+### Added
+- **Idempotency-Key**: `Client::withIdempotencyKey($key)` returns a client
+  that sends the optional `Idempotency-Key` header on every POST; the
+  `idempotencyKey:` constructor argument and `Transport::withIdempotencyKey()`
+  do the same. An empty key raises `ConfigurationException`.
+- **Conferences**: `conferences->update()` with the new
+  `UpdateConferenceRequest` (`status`, `announceUrl`, `announceMethod`);
+  `Status` is no longer required. `end()` still sends `Status=completed`.
+- **Participants**: `CreateParticipantRequest` gains `waitUrl`,
+  `waitMethod`, `beep`, `maxParticipants`, `record`, `trim`,
+  `recordingChannels`, `recordingTrack`, `recordingStatusCallback(Method)`,
+  `conferenceRecord`, `conferenceTrim`,
+  `conferenceRecordingStatusCallback(Method|Event)`, the `machineDetection*`
+  settings and `amdStatusCallback(Method)`. `UpdateParticipantRequest` gains
+  `announceUrl`, `announceMethod`, `holdUrl`, `holdMethod`, `beepOnExit` and
+  `endConferenceOnExit`.
+- **IncomingPhoneNumbers**: `CreateTypedIncomingPhoneNumberRequest`
+  (Local, Mobile, TollFree) carries the full body: voice fallback, SMS URLs
+  and fallback, `smsApplicationSid`, `voiceApplicationSid`, `statusCallback`
+  and `statusCallbackMethod`. `voiceCallerIdLookup` on every create and on
+  update (#685).
+- **Accounts**: `retentionBackupEnabled` on `UpdateAccountRequest`
+  (VoiceML extension).
+- **Messaging Services**: `advancedOptOut` on `CreateMessagingServiceRequest`
+  and `UpdateMessagingServiceRequest` (VoiceML extension).
+- **Applications**: `Application::$publicApplicationConnectEnabled`.
+- **Recordings**: `recordings->getAudio($sid, requestedChannels: 1|2)`.
+- **Pagination**: `Page` and `PageToken` are accepted on the v1/v2 lists that
+  declare them (Monitor Alerts, Voice v1 BYOC trunks, connection policies and
+  targets, IP records, source IP mappings, the Conversations lists, and the
+  Pricing v1/v2 country lists). Monitor Alerts also accepts its `LogLevel`,
+  `StartDate` and `EndDate` filters, which were refused before. The accepted
+  query parameters for `/v1`, `/v2` and SIP lists now come from a table that a
+  test regenerates from the fixture.
+
+### Changed
+- **Queues**: `maxSize` documentation follows the API: 1 to 5000, omitted on
+  create = 1000.
+- **CI** runs the full suite with the vendored 229-response conformance corpus
+  and fails on any warning, deprecation, notice or skip.
+
 ## [0.9.5] - 2026-10-21
 
 ### Added

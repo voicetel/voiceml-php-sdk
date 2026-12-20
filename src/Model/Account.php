@@ -13,7 +13,7 @@ final class Account implements Model
      * @param array<string,string>|null $subresourceUris
      */
     public function __construct(
-        public readonly string $sid,
+        public readonly ?string $sid,
         public readonly string $status,
         public readonly string $type,
         public readonly ?string $friendlyName = null,
@@ -36,7 +36,7 @@ final class Account implements Model
             : null;
 
         return new self(
-            sid: (string) ($data['sid'] ?? ''),
+            sid: isset($data['sid']) ? (string) $data['sid'] : null,
             status: (string) ($data['status'] ?? ''),
             type: (string) ($data['type'] ?? ''),
             friendlyName: isset($data['friendly_name']) ? (string) $data['friendly_name'] : null,

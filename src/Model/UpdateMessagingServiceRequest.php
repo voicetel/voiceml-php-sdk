@@ -24,6 +24,7 @@ final class UpdateMessagingServiceRequest
         public readonly ?int $validityPeriod = null,
         public readonly ?string $usecase = null,
         public readonly ?bool $useInboundWebhookOnNumber = null,
+        public readonly ?bool $advancedOptOut = null,
     ) {
     }
 
@@ -47,6 +48,7 @@ final class UpdateMessagingServiceRequest
         if ($this->validityPeriod !== null) $out['ValidityPeriod'] = $this->validityPeriod;
         if ($this->usecase !== null) $out['Usecase'] = $this->usecase;
         if ($this->useInboundWebhookOnNumber !== null) $out['UseInboundWebhookOnNumber'] = $this->useInboundWebhookOnNumber;
+        if ($this->advancedOptOut !== null) $out['AdvancedOptOut'] = $this->advancedOptOut;
 
         return $out;
     }

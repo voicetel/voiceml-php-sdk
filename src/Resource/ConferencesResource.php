@@ -16,6 +16,7 @@ use VoiceML\Model\ParticipantList;
 use VoiceML\Model\Recording;
 use VoiceML\Model\RecordingList;
 use VoiceML\Model\StartConferenceRecordingRequest;
+use VoiceML\Model\UpdateConferenceRequest;
 use VoiceML\Model\UpdateParticipantRequest;
 use VoiceML\Model\UpdateConferenceRecordingRequest;
 
@@ -44,6 +45,17 @@ final class ConferencesResource extends Resource
         $payload = ($body ?? new EndConferenceRequest())->toForm();
         /** @var array<string,mixed> $raw */
         $raw = $this->transport->request('POST', $this->path('Conferences', $conferenceSid), null, $payload);
+        return Conference::fromArray($raw);
+    }
+
+    /**
+     * Update a conference (`POST /Conferences/{sid}`): end it with
+     * `status: 'completed'` or announce to every participant with `announceUrl`.
+     */
+    public function update(string $conferenceSid, UpdateConferenceRequest $body): Conference
+    {
+        /** @var array<string,mixed> $raw */
+        $raw = $this->transport->request('POST', $this->path('Conferences', $conferenceSid), null, $body->toForm());
         return Conference::fromArray($raw);
     }
 

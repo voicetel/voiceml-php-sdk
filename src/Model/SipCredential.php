@@ -8,13 +8,13 @@ namespace VoiceML\Model;
 final class SipCredential implements Model
 {
     public function __construct(
-        public readonly string $sid,
-        public readonly string $accountSid,
-        public readonly string $credentialListSid,
-        public readonly string $username,
-        public readonly string $dateCreated,
-        public readonly string $dateUpdated,
-        public readonly string $uri,
+        public readonly ?string $sid,
+        public readonly ?string $accountSid,
+        public readonly ?string $credentialListSid,
+        public readonly ?string $username,
+        public readonly ?string $dateCreated,
+        public readonly ?string $dateUpdated,
+        public readonly ?string $uri,
     ) {
     }
 
@@ -22,13 +22,13 @@ final class SipCredential implements Model
     public static function fromArray(array $data): self
     {
         return new self(
-            sid: (string) ($data['sid'] ?? ''),
-            accountSid: (string) ($data['account_sid'] ?? ''),
-            credentialListSid: (string) ($data['credential_list_sid'] ?? ''),
-            username: (string) ($data['username'] ?? ''),
-            dateCreated: (string) ($data['date_created'] ?? ''),
-            dateUpdated: (string) ($data['date_updated'] ?? ''),
-            uri: (string) ($data['uri'] ?? ''),
+            sid: isset($data['sid']) ? (string) $data['sid'] : null,
+            accountSid: isset($data['account_sid']) ? (string) $data['account_sid'] : null,
+            credentialListSid: isset($data['credential_list_sid']) ? (string) $data['credential_list_sid'] : null,
+            username: isset($data['username']) ? (string) $data['username'] : null,
+            dateCreated: isset($data['date_created']) ? (string) $data['date_created'] : null,
+            dateUpdated: isset($data['date_updated']) ? (string) $data['date_updated'] : null,
+            uri: isset($data['uri']) ? (string) $data['uri'] : null,
         );
     }
 }
