@@ -56,7 +56,7 @@ The official PHP client for the [VoiceML REST API](https://voicetel.com/docs/api
 
 ### 🧪 Tested
 - **1213 tests** with mocked Guzzle handlers; no network in CI.
-- **Verified source snapshot:** at [`8c4ae05`](https://github.com/voicetel/voiceml-php-sdk/commit/8c4ae0503be8675d00ae4cab29b15d106d9448b6), contract tests exercise **346 of 346 operations** in the vendored OpenAPI 0.9.9 document, checking declared query and body fields and nullable responses.
+- **Verified source snapshot:** at [`62bdc35`](https://github.com/voicetel/voiceml-php-sdk/commit/62bdc355163300f7929b6b51f471adbeb4a90add), contract tests exercise **346 of 346 operations** in the vendored OpenAPI 0.9.9 document, checking declared query and body fields and nullable responses.
 - **Offline conformance:** **229/229 fixtures** pass (224 successful responses plus 5 error responses; 230 tests including the provider test). The five error fixtures are not complete error coverage, and these offline results do not establish live runtime parity.
 
 ### 📦 Clean Distribution
