@@ -8,6 +8,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use VoiceML\Model\Application;
 use VoiceML\Model\ApplicationList;
+use VoiceML\Model\ErrorBody;
 use VoiceML\Model\Call;
 use VoiceML\Model\CallList;
 use VoiceML\Model\CallPayment;
@@ -75,6 +76,49 @@ final class ConformanceTest extends TestCase
 {
     private const FIXTURES_ENV = 'VOICEML_CONFORMANCE_FIXTURES';
 
+    /** Every canonical error response has an explicit expectation. */
+    private const ERROR_FIXTURES = [
+        'ListCall/validationAfterSid' => [
+            'status' => 400,
+            'code' => 20001,
+            'message' => 'The CallSid you supplied for AfterSid is invalid: garbage',
+            'more_info' => 'https://www.twilio.com/docs/errors/20001',
+            'headers' => ['Content-Type' => 'application/json;charset=utf-8'],
+        ],
+        'ListCall/authenticationMissing' => [
+            'status' => 401,
+            'code' => 20003,
+            'message' => 'Authentication Error - No credentials provided',
+            'more_info' => 'https://www.twilio.com/docs/errors/20003',
+            'headers' => [
+                'Content-Type' => 'application/json',
+                'WWW-Authenticate' => 'Basic realm="Twilio API"',
+                'X-Twilio-Error-Code' => '20003',
+            ],
+        ],
+        'CreateParticipant/conflictWhisperParticipantMissing' => [
+            'status' => 409,
+            'code' => 16028,
+            'message' => 'Participant to be whispered is not present in the conference',
+            'more_info' => 'https://www.twilio.com/docs/errors/16028',
+            'headers' => ['Content-Type' => 'application/json;charset=utf-8'],
+        ],
+        'voice.v1.ipRecords.create/authorizationClaimRefused' => [
+            'status' => 403,
+            'code' => 20003,
+            'message' => 'Not authorized to claim the specified IP address or CIDR block',
+            'more_info' => 'https://www.twilio.com/docs/errors/20003',
+            'headers' => ['Content-Type' => 'application/json;charset=utf-8'],
+        ],
+        'FetchRecording/notFound' => [
+            'status' => 404,
+            'code' => 20404,
+            'message' => 'The requested resource /2010-04-01/Accounts/<account>/Recordings/<RE#1>.json was not found',
+            'more_info' => 'https://www.twilio.com/docs/errors/20404',
+            'headers' => ['Content-Type' => 'application/json;charset=utf-8'],
+        ],
+    ];
+
     /**
      * Operation IDs the harness should skip outright. Empty in current state:
      * every operation in the fixture corpus is dispatched, either to a typed
@@ -91,7 +135,7 @@ final class ConformanceTest extends TestCase
     private const SENTINEL_OP = '__sentinel_env_unset__';
 
     /**
-     * @return iterable<string, array{0:string, 1:string, 2:string}>
+     * @return iterable<string, array{0:string, 1:string, 2:string, 3?:array<string,mixed>}>
      */
     public static function fixtureProvider(): iterable
     {
@@ -105,18 +149,48 @@ final class ConformanceTest extends TestCase
             yield 'index-missing-sentinel' => [self::SENTINEL_OP, 'index-missing-sentinel', ''];
             return;
         }
-        /** @var array<int,array{resource:string,operation_id:string,example_name:string,file:string}> $entries */
+        /** @var array<int,array{resource:string,operation_id:string,example_name:string,file:string,status:string,headers?:array<string,string>}> $entries */
         $entries = json_decode((string) file_get_contents($indexPath), true, flags: JSON_THROW_ON_ERROR);
+        $errorCount = count(array_filter(
+            $entries,
+            static fn (array $entry): bool => (int) $entry['status'] >= 400,
+        ));
+        if ($errorCount !== count(self::ERROR_FIXTURES)) {
+            throw new \RuntimeException(
+                "error fixture count = {$errorCount}, want " . count(self::ERROR_FIXTURES) . ' explicit expectations',
+            );
+        }
         foreach ($entries as $entry) {
             $opId = (string) $entry['operation_id'];
             $name = $entry['resource'] . '/' . $opId . '/' . $entry['example_name'];
             $path = $root . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, (string) $entry['file']);
-            yield $name => [$opId, $name, $path];
+            yield $name => [$opId, $name, $path, $entry];
         }
     }
 
+    /** @param array<string,mixed> $entry
+     * @param array<string,mixed> $data
+     */
+    private function assertErrorFixture(array $entry, array $data): void
+    {
+        $key = $entry['operation_id'] . '/' . $entry['example_name'];
+        if (!isset(self::ERROR_FIXTURES[$key])) {
+            self::fail("no error expectation mapped for {$key}");
+        }
+        $expected = self::ERROR_FIXTURES[$key];
+        self::assertSame($expected['status'], (int) $entry['status']);
+        self::assertSame($expected['headers'], $entry['headers'] ?? []);
+        self::assertCount(4, $data, "{$key}: error envelope field count");
+
+        $error = ErrorBody::fromArray($data);
+        self::assertSame($expected['status'], $error->status);
+        self::assertSame($expected['code'], $error->code);
+        self::assertSame($expected['message'], $error->message);
+        self::assertSame($expected['more_info'], $error->moreInfo);
+    }
+
     #[DataProvider('fixtureProvider')]
-    public function testFixtureConforms(string $opId, string $caseName, string $fixturePath): void
+    public function testFixtureConforms(string $opId, string $caseName, string $fixturePath, array $entry = []): void
     {
         if ($opId === self::SENTINEL_OP) {
             $this->markTestSkipped(self::FIXTURES_ENV . ' is unset; conformance corpus not loaded');
@@ -124,6 +198,10 @@ final class ConformanceTest extends TestCase
         $body = (string) file_get_contents($fixturePath);
         /** @var array<string,mixed> $data */
         $data = json_decode($body, true, flags: JSON_THROW_ON_ERROR);
+        if (isset($entry['status']) && (int) $entry['status'] >= 400) {
+            $this->assertErrorFixture($entry, $data);
+            return;
+        }
 
         switch ($opId) {
             case 'CreateCall':
