@@ -17,6 +17,7 @@ final class StartRecordingRequest extends FormRequest
         public readonly ?string $recordingStatusCallback = null,
         public readonly ?string $recordingStatusCallbackMethod = null,
         public readonly ?string $recordingStatusCallbackEvent = null,
+        public readonly ?string $trim = null,
     ) {
     }
 
@@ -30,6 +31,7 @@ final class StartRecordingRequest extends FormRequest
             'RecordingStatusCallback' => 'recordingStatusCallback',
             'RecordingStatusCallbackMethod' => 'recordingStatusCallbackMethod',
             'RecordingStatusCallbackEvent' => 'recordingStatusCallbackEvent',
+            'Trim' => 'trim',
         ];
     }
 }
