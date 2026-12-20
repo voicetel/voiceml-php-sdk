@@ -30,7 +30,7 @@ The official PHP client for the [VoiceML REST API](https://voicetel.com/docs/api
 
 ### 🛡️ Modern PHP, Strictly Typed
 - **PHP 8.1+** end-to-end — `readonly` properties, named arguments, constructor property promotion, `declare(strict_types=1)` everywhere.
-- **Typed request and response models** for every one of the 81 API operations across 9 resource families — `Call->sid`, `Recording->duration`, `Queue->currentSize` all hint cleanly in your IDE.
+- **Typed request and response models** — `Call->sid`, `Recording->duration`, `Queue->currentSize` all hint cleanly in your IDE.
 - **Twilio-compatible wire shapes** — `AccountSid`, `From`, `To`, status callbacks, pagination envelopes — match what Twilio's Programmable Voice API documents.
 - **PSR-4 autoloading** under `VoiceML\` — plays nicely with Symfony, Laravel, and every other Composer-aware framework.
 
@@ -41,7 +41,7 @@ The official PHP client for the [VoiceML REST API](https://voicetel.com/docs/api
 - **HTTP Basic auth** with `AccountSid:ApiKey` — exactly what the Twilio SDK uses, so existing credentials work unchanged.
 - **Structured exception hierarchy** — `RateLimitException`, `AuthenticationException`, `NotFoundException`, etc. all subclasses of `ApiException` you can catch broadly or narrowly.
 
-### 📞 Complete API Coverage
+### 📞 API Resources
 - **Calls** — originate, fetch, terminate, update + per-call recordings, streams, siprec, transcriptions, notifications, events, and the `/Calls/{sid}/Payments` lifecycle (Pay TwiML companion).
 - **Conferences** — list, fetch, end conferences, plus participants (mute / hold / kick) and conference-scoped recordings.
 - **Queues** — create, list, update, delete, peek, dequeue (front or specific member).
@@ -55,9 +55,9 @@ The official PHP client for the [VoiceML REST API](https://voicetel.com/docs/api
 - **Diagnostics** — `/health` deep probe, OpenAPI spec.
 
 ### 🧪 Tested
-- **1210 tests** with mocked Guzzle handlers — every method and every error path exercised, no network in CI.
-- **Contract tests** against the vendored OpenAPI document: every one of the 346 operations is exercised and checked against its declared query and body fields, and every response field declared nullable is checked to decode `null`.
-- **Conformance corpus** of 229 recorded responses (`tests/fixtures/conformance`) decoded on every run.
+- **1210 tests** with mocked Guzzle handlers; no network in CI.
+- **Verified source snapshot:** at [`8c4ae05`](https://github.com/voicetel/voiceml-php-sdk/commit/8c4ae0503be8675d00ae4cab29b15d106d9448b6), contract tests exercise **346 of 346 operations** in the vendored OpenAPI 0.9.8 document, checking declared query and body fields and nullable responses.
+- **Offline conformance:** **229/229 fixtures** pass (224 successful responses plus 5 error responses; 230 tests including the provider test). The five error fixtures are not complete error coverage, and these offline results do not establish live runtime parity.
 
 ### 📦 Clean Distribution
 - Zero codegen footprint — every byte hand-written.
