@@ -2,10 +2,10 @@
 
 The official PHP client for the [VoiceML REST API](https://voicetel.com/docs/api/v0.9/voiceml/) — Twilio-compatible outbound voice and answering-machine-detection from VoiceTel, with modern PHP 8.1+ ergonomics and battle-tested Guzzle transport.
 
-![Version](https://img.shields.io/badge/version-0.9.8-blue)
+![Version](https://img.shields.io/badge/version-0.9.9-blue)
 ![PHP](https://img.shields.io/badge/php-%E2%89%A58.1-blue)
 ![License](https://img.shields.io/badge/license-MIT%20%2B%20Commons%20Clause-green)
-![Tests](https://img.shields.io/badge/tests-1210-brightgreen)
+![Tests](https://img.shields.io/badge/tests-1213-brightgreen)
 ![Typed](https://img.shields.io/badge/typed-readonly%20properties-blue)
 
 ## 📚 Table of Contents
@@ -55,8 +55,8 @@ The official PHP client for the [VoiceML REST API](https://voicetel.com/docs/api
 - **Diagnostics** — `/health` deep probe, OpenAPI spec.
 
 ### 🧪 Tested
-- **1210 tests** with mocked Guzzle handlers; no network in CI.
-- **Verified source snapshot:** at [`8c4ae05`](https://github.com/voicetel/voiceml-php-sdk/commit/8c4ae0503be8675d00ae4cab29b15d106d9448b6), contract tests exercise **346 of 346 operations** in the vendored OpenAPI 0.9.8 document, checking declared query and body fields and nullable responses.
+- **1213 tests** with mocked Guzzle handlers; no network in CI.
+- **Verified source snapshot:** at [`8c4ae05`](https://github.com/voicetel/voiceml-php-sdk/commit/8c4ae0503be8675d00ae4cab29b15d106d9448b6), contract tests exercise **346 of 346 operations** in the vendored OpenAPI 0.9.9 document, checking declared query and body fields and nullable responses.
 - **Offline conformance:** **229/229 fixtures** pass (224 successful responses plus 5 error responses; 230 tests including the provider test). The five error fixtures are not complete error coverage, and these offline results do not establish live runtime parity.
 
 ### 📦 Clean Distribution

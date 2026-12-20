@@ -24,6 +24,7 @@ use VoiceML\Model\CreateTypedIncomingPhoneNumberRequest;
 use VoiceML\Model\PricingPhoneNumberCountry;
 use VoiceML\Model\SipRegistration;
 use VoiceML\Model\SipRegistrationContact;
+use VoiceML\Model\StartRecordingRequest;
 use VoiceML\Model\UpdateAccountRequest;
 use VoiceML\Model\UpdateConferenceRequest;
 use VoiceML\Model\UpdateIncomingPhoneNumberRequest;
@@ -33,12 +34,13 @@ use VoiceML\RequestRules;
 use VoiceML\Transport;
 
 /**
- * The 0.9.8 public contract: participant/conference fields, the typed
+ * The 0.9.9 public contract: participant/conference fields, the typed
  * IncomingPhoneNumber bodies, the RetentionBackupEnabled / AdvancedOptOut
  * extensions, Page/PageToken on the v1/v2 lists, RequestedChannels,
- * Idempotency-Key, and nullable response fields.
+ * Idempotency-Key, the REST recording-create Trim field, and nullable
+ * response fields.
  */
-final class V098Test extends TestCase
+final class V099Test extends TestCase
 {
     private const ACCOUNT_SID = 'AC' . '00000000000000000000000000000001';
     private const CONF = 'CF' . '00000000000000000000000000000002';
@@ -133,11 +135,11 @@ final class V098Test extends TestCase
         return array_keys($schema['properties']);
     }
 
-    public function testFixtureIsTheCanonical098Document(): void
+    public function testFixtureIsTheCanonical099Document(): void
     {
         $raw = (string) file_get_contents(__DIR__ . '/fixtures/voiceml-openapi.json');
-        self::assertSame('fb28d1cd363954d85cfb46583a750806ecd475acfcad58f484e4f41aba2e9e1f', hash('sha256', $raw));
-        self::assertSame('0.9.8', self::spec()['info']['version']);
+        self::assertSame('9bb881e1ea2be3422c117631a3de4b2c604648d7d3f8ac057feecd1c15e616c7', hash('sha256', $raw));
+        self::assertSame('0.9.9', self::spec()['info']['version']);
     }
 
     // --- Conferences and participants ---
@@ -379,6 +381,61 @@ final class V098Test extends TestCase
         self::assertSame('/2010-04-01/Accounts/' . self::ACCOUNT_SID . '/Recordings/' . $sid . '.wav', $this->request(0)->getUri()->getPath());
         self::assertSame('RequestedChannels=2', $this->request(0)->getUri()->getQuery());
         self::assertSame('', $this->request(1)->getUri()->getQuery());
+    }
+
+    public function testRecordingCreateDeclaresTrimAsAnOpenStringDefaultingToDoNotTrim(): void
+    {
+        $schema = self::spec()['paths']['/2010-04-01/Accounts/{AccountSid}/Calls/{CallSid}/Recordings.json']['post']
+            ['requestBody']['content']['application/x-www-form-urlencoded']['schema'];
+        self::assertSame('do-not-trim', $schema['properties']['Trim']['default']);
+        self::assertSame('string', $schema['properties']['Trim']['type']);
+        self::assertArrayNotHasKey('enum', $schema['properties']['Trim']);
+    }
+
+    public function testStartRecordingSendsTrimAndExposesEveryDeclaredField(): void
+    {
+        $client = $this->client([self::ok()]);
+        $client->calls->startRecording(self::CALL, new StartRecordingRequest(
+            trim: 'trim-silence',
+        ));
+
+        $form = $this->form();
+        self::assertSame(['Trim' => 'trim-silence'], $form);
+        self::assertSame([], array_values(array_diff(
+            array_keys($form),
+            self::bodyProperties('/2010-04-01/Accounts/{AccountSid}/Calls/{CallSid}/Recordings.json'),
+        )));
+        self::assertSame(
+            ['PlayBeep', 'RecordingChannels', 'RecordingMaxDuration', 'RecordingStatusCallback',
+                'RecordingStatusCallbackEvent', 'RecordingStatusCallbackMethod', 'RecordingTrack', 'Trim'],
+            self::bodyProperties('/2010-04-01/Accounts/{AccountSid}/Calls/{CallSid}/Recordings.json'),
+        );
+    }
+
+    public function testStartRecordingSendsEveryFieldIncludingTrim(): void
+    {
+        $client = $this->client([self::ok()]);
+        $client->calls->startRecording(self::CALL, new StartRecordingRequest(
+            recordingMaxDuration: 60,
+            recordingChannels: 'dual',
+            recordingTrack: 'inbound',
+            playBeep: true,
+            recordingStatusCallback: 'https://example.com/rec',
+            recordingStatusCallbackMethod: 'POST',
+            recordingStatusCallbackEvent: 'completed',
+            trim: 'do-not-trim',
+        ));
+
+        self::assertSame([
+            'RecordingMaxDuration' => '60',
+            'RecordingChannels' => 'dual',
+            'RecordingTrack' => 'inbound',
+            'PlayBeep' => 'true',
+            'RecordingStatusCallback' => 'https://example.com/rec',
+            'RecordingStatusCallbackMethod' => 'POST',
+            'RecordingStatusCallbackEvent' => 'completed',
+            'Trim' => 'do-not-trim',
+        ], $this->form());
     }
 
     // --- Page / PageToken on v1 and v2 lists ---

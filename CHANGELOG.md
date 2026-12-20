@@ -1,5 +1,21 @@
 # Changelog
 
+## [0.9.9] - 2026-12-20
+
+Built against the canonical OpenAPI 0.9.9 document (vendored byte-for-byte as
+`tests/fixtures/voiceml-openapi.json`, SHA-256
+`9bb881e1ea2be3422c117631a3de4b2c604648d7d3f8ac057feecd1c15e616c7`). The only
+SDK-visible delta from 0.9.8 is a new request field on the REST recording-create
+endpoint.
+
+### Added
+- **`Trim` on recording create**: `StartRecordingRequest` gains `$trim` for
+  `POST /Calls/{sid}/Recordings`. The canonical default is `do-not-trim`;
+  `trim-silence` trims leading and trailing silence from the finished recording
+  (unlike the `<Record>` TwiML verb, whose default is `trim-silence`). The field
+  is an open string: any other value trims nothing, as live Twilio accepts every
+  spelling.
+
 ## [0.9.8] - 2026-12-20
 
 Built against the canonical OpenAPI 0.9.8 document (vendored byte-for-byte as
