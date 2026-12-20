@@ -394,6 +394,13 @@ final class ConformanceTest extends TestCase
                 $v = UsageRecordList::fromArray($data);
                 self::assertNotEmpty($v->uri ?? '', "UsageRecordList.uri ({$opId})");
                 self::assertCount(count($data['usage_records']), $v->usageRecords, "UsageRecordList.usage_records ({$opId})");
+                foreach ($v->usageRecords as $index => $record) {
+                    self::assertSame(
+                        $data['usage_records'][$index]['category'] ?? null,
+                        $record->category,
+                        "UsageRecord.category ({$opId}, row {$index})",
+                    );
+                }
                 break;
 
             case 'CreateUserDefinedMessageSubscription':
