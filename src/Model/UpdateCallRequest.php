@@ -29,6 +29,7 @@ final class UpdateCallRequest extends FormRequest
         public readonly ?string $statusCallback = null,
         public readonly ?string $statusCallbackMethod = null,
         public readonly ?array $statusCallbackEvent = null,
+        public readonly ?int $timeLimit = null,
     ) {
     }
 
@@ -44,6 +45,7 @@ final class UpdateCallRequest extends FormRequest
             'StatusCallback' => 'statusCallback',
             'StatusCallbackMethod' => 'statusCallbackMethod',
             'StatusCallbackEvent' => 'statusCallbackEvent',
+            'TimeLimit' => 'timeLimit',
         ];
     }
 }

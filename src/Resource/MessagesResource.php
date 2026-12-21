@@ -75,7 +75,7 @@ final class MessagesResource extends Resource
     }
 
     /**
-     * `POST /Messages/{Sid}/Feedback` — report a delivery outcome
+     * `POST /Messages/{Sid}/Feedback` — report the required delivery outcome
      * (confirmed / unconfirmed) back to the API.
      */
     public function createFeedback(string $messageSid, CreateMessageFeedbackRequest $body): MessageFeedback

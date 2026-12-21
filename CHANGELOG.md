@@ -1,5 +1,23 @@
 # Changelog
 
+## [0.9.11] - 2026-12-21
+
+Built against the canonical OpenAPI 0.9.11 document (vendored as
+`tests/fixtures/voiceml-openapi.json`, SHA-256
+`0798892b7ac90024f68c43adc7adc6c8dd978e2b44e5ef2cd51d76491e1dc3c0`), including
+the 0.9.10 Message Feedback contract update.
+
+### Added
+- **`TimeLimit` on call update**: `UpdateCallRequest` gains `$timeLimit` for
+  `POST /Calls/{sid}`.
+- **`Byoc` on participant create**: `CreateParticipantRequest` gains `$byoc`
+  for `POST /Conferences/{sid}/Participants`.
+
+### Changed
+- **Message Feedback**: `CreateMessageFeedbackRequest` already requires
+  `$outcome`; documentation now matches 0.9.11. Success is 200, while missing
+  or invalid outcomes or an unknown message return 400 errors.
+
 ## [0.9.9] - 2026-12-20
 
 Built against the canonical OpenAPI 0.9.9 document (vendored byte-for-byte as
