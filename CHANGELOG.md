@@ -1,5 +1,25 @@
 # Changelog
 
+## [0.9.12] - 2026-12-21
+
+Built against the final canonical OpenAPI 0.9.12 document (source SHA-256
+`3cb336e0cd924800f115af7d96371df3162a150b580ff4475e35befb3206d139`).
+The vendored `tests/fixtures/voiceml-openapi.json` retains the SDK's
+public-base-URL substitution and has SHA-256
+`d299809f96895bc2a831743a2c59c25be10fb8401fc56da37ed0ef303f539117`.
+
+### Added
+- **Archived Calls**: `voiceV1->archivedCalls->delete($date, $sid)` for
+  `DELETE /v1/Archives/{Date}/Calls/{Sid}`. Deletion affects only the Bulk
+  Export archive, not the live Voice API call record; repeated deletion is
+  idempotent.
+- **Calls Day exports**: `voiceV1->exportDays->list()` and
+  `voiceV1->exportDays->fetch($day)` for the `/v1/Exports/Calls/Days` list and
+  redirecting Day-file fetch, with `VoiceV1ExportDay` and
+  `VoiceV1ExportDayList` models.
+- **`VoiceV1ArchivedCall` and `VoiceV1ExportDay` OpenAPI tags/group** and
+  contract coverage for all 349 operations.
+
 ## [0.9.11] - 2026-12-21
 
 Built against the canonical OpenAPI 0.9.11 document (vendored as

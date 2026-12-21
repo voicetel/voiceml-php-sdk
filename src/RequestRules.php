@@ -70,6 +70,8 @@ final class RequestRules
         '/v1/DialingPermissions/Countries' => ['IsoCode', 'Continent', 'CountryCode', 'LowRiskNumbersEnabled', 'HighRiskSpecialNumbersEnabled', 'HighRiskTollfraudNumbersEnabled', 'PageSize', 'Page', 'PageToken'],
         '/v1/DialingPermissions/Countries/{IsoCode}' => [],
         '/v1/DialingPermissions/Countries/{IsoCode}/HighRiskSpecialPrefixes' => ['PageSize', 'Page', 'PageToken'],
+        '/v1/Exports/Calls/Days' => [],
+        '/v1/Exports/Calls/Days/{Day}' => [],
         '/v1/IpRecords' => ['PageSize', 'Page', 'PageToken'],
         '/v1/IpRecords/{Sid}' => [],
         '/v1/Knowledge' => ['AssistantId', 'PageSize'],
