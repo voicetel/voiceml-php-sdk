@@ -53,6 +53,7 @@ final class CreateParticipantRequest
         public readonly ?int $machineDetectionSilenceTimeout = null,
         public readonly ?string $amdStatusCallback = null,
         public readonly ?string $amdStatusCallbackMethod = null,
+        public readonly ?string $byoc = null,
     ) {
     }
 
@@ -101,6 +102,7 @@ final class CreateParticipantRequest
             'MachineDetectionSilenceTimeout' => $this->machineDetectionSilenceTimeout,
             'AmdStatusCallback' => $this->amdStatusCallback,
             'AmdStatusCallbackMethod' => $this->amdStatusCallbackMethod,
+            'Byoc' => $this->byoc,
         ];
     }
 }

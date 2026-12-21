@@ -135,11 +135,11 @@ final class V099Test extends TestCase
         return array_keys($schema['properties']);
     }
 
-    public function testFixtureIsTheCanonical099Document(): void
+    public function testFixtureIsTheCanonicalCurrentDocument(): void
     {
         $raw = (string) file_get_contents(__DIR__ . '/fixtures/voiceml-openapi.json');
-        self::assertSame('9bb881e1ea2be3422c117631a3de4b2c604648d7d3f8ac057feecd1c15e616c7', hash('sha256', $raw));
-        self::assertSame('0.9.9', self::spec()['info']['version']);
+        self::assertSame('0798892b7ac90024f68c43adc7adc6c8dd978e2b44e5ef2cd51d76491e1dc3c0', hash('sha256', $raw));
+        self::assertSame('0.9.11', self::spec()['info']['version']);
     }
 
     // --- Conferences and participants ---
