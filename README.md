@@ -2,10 +2,10 @@
 
 The official PHP client for the [VoiceML REST API](https://voicetel.com/docs/api/v0.9/voiceml/) — Twilio-compatible outbound voice and answering-machine-detection from VoiceTel, with modern PHP 8.1+ ergonomics and battle-tested Guzzle transport.
 
-![Version](https://img.shields.io/badge/version-0.9.11-blue)
+![Version](https://img.shields.io/badge/version-0.9.12-blue)
 ![PHP](https://img.shields.io/badge/php-%E2%89%A58.1-blue)
 ![License](https://img.shields.io/badge/license-MIT%20%2B%20Commons%20Clause-green)
-![Tests](https://img.shields.io/badge/tests-1217-brightgreen)
+![Tests](https://img.shields.io/badge/tests-1223-brightgreen)
 ![Typed](https://img.shields.io/badge/typed-readonly%20properties-blue)
 
 ## 📚 Table of Contents
@@ -43,6 +43,8 @@ The official PHP client for the [VoiceML REST API](https://voicetel.com/docs/api
 
 ### 📞 API Resources
 - **Calls** — originate, fetch, terminate, update + per-call recordings, streams, siprec, transcriptions, notifications, events, and the `/Calls/{sid}/Payments` lifecycle (Pay TwiML companion).
+- **Archived Calls** — delete archived Bulk Export call records with `voiceV1->archivedCalls->delete($date, $sid)`.
+- **Export Days** — list and fetch gzip JSON-lines Calls Day files with `voiceV1->exportDays->list()` and `voiceV1->exportDays->fetch($day)`.
 - **Conferences** — list, fetch, end conferences, plus participants (mute / hold / kick) and conference-scoped recordings.
 - **Queues** — create, list, update, delete, peek, dequeue (front or specific member).
 - **Applications** — CRUD on stored TwiML + callback bundles.
@@ -55,8 +57,8 @@ The official PHP client for the [VoiceML REST API](https://voicetel.com/docs/api
 - **Diagnostics** — `/health` deep probe, OpenAPI spec.
 
 ### 🧪 Tested
-- **1217 tests** with mocked Guzzle handlers; no network in CI.
-- **Verified source snapshot:** at [`0676ab3`](https://github.com/voicetel/voiceml-php-sdk/commit/0676ab397307c9f4aa1d433aef238db6e23a5c54), contract tests exercise **346 of 346 operations** in the vendored OpenAPI 0.9.11 document, checking declared query and body fields and nullable responses.
+- **1223 tests** with mocked Guzzle handlers; no network in CI.
+- **Verified source snapshot:** contract tests exercise **349 of 349 operations** in the vendored OpenAPI 0.9.12 document (canonical snapshot SHA-256 `3cb336e0cd924800f115af7d96371df3162a150b580ff4475e35befb3206d139`), checking declared query and body fields and nullable responses.
 - **Offline conformance:** **229/229 fixtures** pass (224 successful responses plus 5 error responses; 230 tests including the provider test). The five error fixtures are not complete error coverage, and these offline results do not establish live runtime parity.
 
 ### 📦 Clean Distribution
@@ -151,6 +153,8 @@ $client = new VoiceML\Client(
 | Resource | Methods | Covers |
 |---|---|---|
 | `$client->calls` | originate, fetch, list, terminate, update | + per-call recordings, streams, siprec, transcriptions, notifications, events, payments |
+| `$client->voiceV1->archivedCalls` | delete archived call | `DELETE /v1/Archives/{Date}/Calls/{Sid}` |
+| `$client->voiceV1->exportDays` | list, fetch Calls Day files | `GET /v1/Exports/Calls/Days` and `GET /v1/Exports/Calls/Days/{Day}` |
 | `$client->conferences` | list, fetch, end | participants (mute / hold / kick), conference-scoped recordings |
 | `$client->queues` | create, list, update, delete | peek, dequeue (front or specific member) |
 | `$client->applications` | CRUD on TwiML + callback bundles | |
