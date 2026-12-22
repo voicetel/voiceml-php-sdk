@@ -7,9 +7,9 @@ namespace VoiceML\Model;
 /** Paginated `/v1/Configuration/Addresses` response. */
 final class ConversationsV1ConfigAddressList implements Model
 {
-    /** @param list<ConversationsV1ConfigAddress> $addresses */
+    /** @param list<ConversationsV1ConfigAddress> $addressConfigurations */
     public function __construct(
-        public readonly array $addresses,
+        public readonly array $addressConfigurations,
         public readonly VoiceV1Meta $meta,
     ) {
     }
@@ -18,11 +18,11 @@ final class ConversationsV1ConfigAddressList implements Model
     public static function fromArray(array $data): self
     {
         $items = [];
-        foreach ((array) ($data['addresses'] ?? []) as $row) {
+        foreach ((array) ($data['address_configurations'] ?? []) as $row) {
             if (is_array($row)) $items[] = ConversationsV1ConfigAddress::fromArray($row);
         }
         return new self(
-            addresses: $items,
+            addressConfigurations: $items,
             meta: VoiceV1Meta::fromArray(is_array($data['meta'] ?? null) ? $data['meta'] : []),
         );
     }

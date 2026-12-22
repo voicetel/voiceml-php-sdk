@@ -46,8 +46,8 @@ final class SpecContractTest extends TestCase
         sort($expected);
         $actual = array_keys($this->covered);
         sort($actual);
-        self::assertCount(350, $expected, 'Re-vendor and extend this test when the public operation set changes.');
-        self::assertSame($expected, $actual, 'Every spec operation must be exercised (350/350).');
+        self::assertCount(355, $expected, 'Re-vendor and extend this test when the public operation set changes.');
+        self::assertSame($expected, $actual, 'Every spec operation must be exercised (355/355).');
         self::assertSame(
             [],
             $this->requestFailures,

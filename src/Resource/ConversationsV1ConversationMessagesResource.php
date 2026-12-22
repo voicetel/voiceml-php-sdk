@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace VoiceML\Resource;
 
 use VoiceML\Model\ConversationsV1ConversationMessage;
+use VoiceML\Model\ConversationsV1ConversationMessageChannelMetadata;
 use VoiceML\Model\ConversationsV1ConversationMessageList;
 use VoiceML\Model\CreateConversationsV1ConversationMessageRequest;
 use VoiceML\Model\UpdateConversationsV1ConversationMessageRequest;
@@ -59,6 +60,17 @@ final class ConversationsV1ConversationMessagesResource extends Resource
     public function delete(string $sid): void
     {
         $this->transport->request('DELETE', $this->v1Path('Conversations', $this->conversationSid, 'Messages', $sid));
+    }
+
+    /** Fetch the channel-specific metadata attached to a message. */
+    public function channelMetadata(string $messageSid): ConversationsV1ConversationMessageChannelMetadata
+    {
+        /** @var array<string,mixed> $raw */
+        $raw = $this->transport->request(
+            'GET',
+            $this->v1Path('Conversations', $this->conversationSid, 'Messages', $messageSid, 'ChannelMetadata'),
+        );
+        return ConversationsV1ConversationMessageChannelMetadata::fromArray($raw);
     }
 
     /** Sub-collection: per-channel delivery receipts. */
