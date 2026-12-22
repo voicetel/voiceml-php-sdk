@@ -18,7 +18,7 @@ use VoiceML\Model\UpdateCallRequest;
 use VoiceML\Model\VoiceV1ExportDayList;
 use VoiceML\Version;
 
-/** Wire-shape coverage for the canonical 0.9.12 request fields. */
+/** Wire-shape coverage for request fields introduced in the previous canonical release. */
 final class V0912Test extends TestCase
 {
     private const ACCOUNT_SID = 'AC00000000000000000000000000000001';
@@ -61,14 +61,14 @@ final class V0912Test extends TestCase
         return $form;
     }
 
-    public function testVersionAndFixtureAreCanonical0912(): void
+    public function testVersionAndFixtureAreCanonicalCurrent(): void
     {
-        self::assertSame('0.9.12', Version::VERSION);
+        self::assertSame('0.9.13', Version::VERSION);
         $raw = (string) file_get_contents(__DIR__ . '/fixtures/voiceml-openapi.json');
-        self::assertSame('d299809f96895bc2a831743a2c59c25be10fb8401fc56da37ed0ef303f539117', hash('sha256', $raw));
+        self::assertSame('79b6c6271105f9f098c0a331694043863eadebcf0de548618be04c15b71aba82', hash('sha256', $raw));
         $spec = json_decode($raw, true, flags: JSON_THROW_ON_ERROR);
-        self::assertSame('0.9.12', $spec['info']['version']);
-        self::assertCount(197, $spec['paths']);
+        self::assertSame('0.9.13', $spec['info']['version']);
+        self::assertCount(198, $spec['paths']);
         self::assertArrayHasKey('/v1/Archives/{Date}/Calls/{Sid}', $spec['paths']);
         self::assertSame('voice.v1.archives.delete', $spec['paths']['/v1/Archives/{Date}/Calls/{Sid}']['delete']['operationId']);
         self::assertSame('voice.v1.exportDays.list', $spec['paths']['/v1/Exports/Calls/Days']['get']['operationId']);

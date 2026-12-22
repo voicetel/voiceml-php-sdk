@@ -1,5 +1,24 @@
 # Changelog
 
+## [0.9.13] - 2026-12-22
+
+Built against canonical OpenAPI 0.9.13 (198 paths, 350 operations; source
+SHA-256 `ea1344b9994190cd4c3047341c7a217283b16978b6412d8f56030abd24395612`).
+The vendored `tests/fixtures/voiceml-openapi.json` retains the SDK's
+public-base-URL substitution and has SHA-256
+`79b6c6271105f9f098c0a331694043863eadebcf0de548618be04c15b71aba82`.
+
+### Added
+- **SIP device provisioning codes**:
+  `sip->credentialLists->createProvisionCode($credentialListSid, $credentialSid, $domain)`
+  calls `POST /SIP/CredentialLists/{CredentialListSid}/Credentials/{Sid}/ProvisionCodes.json`.
+  The required `Domain` accepts a bare label or a full `<label>.vml.voice.tel`
+  name. The 201 response decodes to `SipProvisionCode` (`sid`, `code`, and
+  RFC3339 `expiresAt`); the single-use code is valid for 30 days. The optional
+  `Idempotency-Key` uses `Client::withIdempotencyKey()`.
+- `CreateSipProvisionCodeRequest` for typed request construction. This is a
+  VoiceML extension, with contract coverage for all 350 operations.
+
 ## [0.9.12] - 2026-12-21
 
 Built against the final canonical OpenAPI 0.9.12 document (source SHA-256

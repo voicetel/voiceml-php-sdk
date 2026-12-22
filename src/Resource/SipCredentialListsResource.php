@@ -4,10 +4,12 @@ declare(strict_types=1);
 
 namespace VoiceML\Resource;
 
+use VoiceML\Model\CreateSipProvisionCodeRequest;
 use VoiceML\Model\SipCredential;
 use VoiceML\Model\SipCredentialList;
 use VoiceML\Model\SipCredentialListList;
 use VoiceML\Model\SipCredentialListPage;
+use VoiceML\Model\SipProvisionCode;
 
 /** `/SIP/CredentialLists` + per-list /Credentials. */
 final class SipCredentialListsResource extends Resource
@@ -89,5 +91,31 @@ final class SipCredentialListsResource extends Resource
     {
         $this->transport->request('DELETE',
             $this->path('SIP', 'CredentialLists', $credentialListSid, 'Credentials', $credentialSid));
+    }
+
+    /** Mint a single-use, 30-day device provisioning activation code. */
+    public function createProvisionCode(
+        string $credentialListSid,
+        string $credentialSid,
+        CreateSipProvisionCodeRequest|string $domain,
+    ): SipProvisionCode {
+        $form = $domain instanceof CreateSipProvisionCodeRequest
+            ? $domain->toForm()
+            : ['Domain' => $domain];
+        /** @var array<string,mixed> $raw */
+        $raw = $this->transport->request(
+            'POST',
+            $this->path(
+                'SIP',
+                'CredentialLists',
+                $credentialListSid,
+                'Credentials',
+                $credentialSid,
+                'ProvisionCodes',
+            ),
+            null,
+            $form,
+        );
+        return SipProvisionCode::fromArray($raw);
     }
 }
