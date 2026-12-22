@@ -63,12 +63,12 @@ final class V0912Test extends TestCase
 
     public function testVersionAndFixtureAreCanonicalCurrent(): void
     {
-        self::assertSame('0.9.13', Version::VERSION);
+        self::assertSame('0.9.16', Version::VERSION);
         $raw = (string) file_get_contents(__DIR__ . '/fixtures/voiceml-openapi.json');
-        self::assertSame('79b6c6271105f9f098c0a331694043863eadebcf0de548618be04c15b71aba82', hash('sha256', $raw));
+        self::assertSame('83f186d65a77fd566070c725fceb89ac23855bd47ebb48d4918a760928cefd2e', hash('sha256', $raw));
         $spec = json_decode($raw, true, flags: JSON_THROW_ON_ERROR);
-        self::assertSame('0.9.13', $spec['info']['version']);
-        self::assertCount(198, $spec['paths']);
+        self::assertSame('0.9.16', $spec['info']['version']);
+        self::assertCount(201, $spec['paths']);
         self::assertArrayHasKey('/v1/Archives/{Date}/Calls/{Sid}', $spec['paths']);
         self::assertSame('voice.v1.archives.delete', $spec['paths']['/v1/Archives/{Date}/Calls/{Sid}']['delete']['operationId']);
         self::assertSame('voice.v1.exportDays.list', $spec['paths']['/v1/Exports/Calls/Days']['get']['operationId']);

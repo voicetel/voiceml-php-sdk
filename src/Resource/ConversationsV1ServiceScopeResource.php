@@ -12,11 +12,12 @@ use VoiceML\Transport;
  * Bound to a parent `ChatServiceSid`; produced via
  * {@see ConversationsV1ServicesResource::scope()}. Mirrors the account-level
  * Conversations v1 surface and adds two service-scoped resources (Bindings,
- * Configuration). 14 sub-collections, 44 operations.
+ * Configuration). 14 sub-collections, 48 operations.
  *
  * Sub-resource map:
  *  - `conversations`                            — `/Conversations`
  *  - `conversations(sid)->messages`             — `/Conversations/{Sid}/Messages`
+ *  - `conversations(sid)->messages(sid)->channelMetadata` — channel data
  *  - `conversations(sid)->messages(sid)->receipts` — read-only delivery receipts
  *  - `conversations(sid)->participants`         — `/Conversations/{Sid}/Participants`
  *  - `conversations(sid)->webhooks`             — `/Conversations/{Sid}/Webhooks`

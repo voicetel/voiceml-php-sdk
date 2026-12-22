@@ -16,7 +16,7 @@ use VoiceML\Model\CreateSipProvisionCodeRequest;
 use VoiceML\Model\SipProvisionCode;
 use VoiceML\Version;
 
-/** Wire and fixture coverage for canonical OpenAPI 0.9.13. */
+/** Wire and fixture coverage for SIP device provisioning codes. */
 final class V0913Test extends TestCase
 {
     private const ACCOUNT_SID = 'AC00000000000000000000000000000001';
@@ -58,7 +58,7 @@ final class V0913Test extends TestCase
     {
         return [
             'sid' => self::PROVISION_CODE_SID,
-            'code' => 'AB12-CD34',
+            'code' => 'AB23-CDEF',
             'expires_at' => '2027-01-21T10:00:00Z',
         ];
     }
@@ -86,7 +86,7 @@ final class V0913Test extends TestCase
         self::assertSame('mint-1', $request->getHeaderLine('Idempotency-Key'));
         self::assertInstanceOf(SipProvisionCode::class, $code);
         self::assertSame(self::PROVISION_CODE_SID, $code->sid);
-        self::assertSame('AB12-CD34', $code->code);
+        self::assertSame('AB23-CDEF', $code->code);
         self::assertSame('2027-01-21T10:00:00Z', $code->expiresAt);
     }
 
@@ -117,11 +117,11 @@ final class V0913Test extends TestCase
     public function testVendoredFixtureDeclaresProvisionCodeOperation(): void
     {
         $raw = (string) file_get_contents(__DIR__ . '/fixtures/voiceml-openapi.json');
-        self::assertSame('79b6c6271105f9f098c0a331694043863eadebcf0de548618be04c15b71aba82', hash('sha256', $raw));
+        self::assertSame('83f186d65a77fd566070c725fceb89ac23855bd47ebb48d4918a760928cefd2e', hash('sha256', $raw));
         $spec = json_decode($raw, true, flags: JSON_THROW_ON_ERROR);
-        self::assertSame('0.9.13', Version::VERSION);
-        self::assertSame('0.9.13', $spec['info']['version']);
-        self::assertCount(198, $spec['paths']);
+        self::assertSame('0.9.16', Version::VERSION);
+        self::assertSame('0.9.16', $spec['info']['version']);
+        self::assertCount(201, $spec['paths']);
 
         $operations = 0;
         foreach ($spec['paths'] as $item) {
@@ -131,7 +131,7 @@ final class V0913Test extends TestCase
                 }
             }
         }
-        self::assertSame(350, $operations);
+        self::assertSame(355, $operations);
 
         $path = '/2010-04-01/Accounts/{AccountSid}/SIP/CredentialLists/{CredentialListSid}/Credentials/{Sid}/ProvisionCodes.json';
         $operation = $spec['paths'][$path]['post'];
@@ -148,7 +148,12 @@ final class V0913Test extends TestCase
         $schema = $spec['components']['schemas']['SipProvisionCode'];
         self::assertSame(['sid', 'code', 'expires_at'], $schema['required']);
         self::assertSame('^PG[0-9a-f]{32}$', $schema['properties']['sid']['pattern']);
-        self::assertSame('^[A-HJ-NP-Z2-9]{4}-[A-HJ-NP-Z2-9]{4}$', $schema['properties']['code']['pattern']);
+        $code = $schema['properties']['code'];
+        self::assertSame('AB23-CDEF', $code['example']);
+        self::assertSame(9, $code['minLength']);
+        self::assertSame(9, $code['maxLength']);
+        self::assertSame('^[A-HJ-NP-Z2-9]{4}-[A-HJ-NP-Z2-9]{4}$', $code['pattern']);
+        self::assertSame(1, preg_match('~' . $code['pattern'] . '~', $code['example']));
         self::assertSame('date-time', $schema['properties']['expires_at']['format']);
     }
 }

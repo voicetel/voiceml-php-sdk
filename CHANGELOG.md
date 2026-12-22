@@ -1,5 +1,48 @@
 # Changelog
 
+## [0.9.16] - 2026-12-22
+
+Built against canonical OpenAPI 0.9.16 (201 paths, 355 operations; source
+SHA-256 `7c12f4e936b6905174dfcddd998a8d61d9882e025eb0220715269d88f8e8eff1`).
+This release includes the 0.9.14 and 0.9.15 additions below. The vendored
+`tests/fixtures/voiceml-openapi.json` uses `https://voiceml.voicetel.com` in
+both public-base-URL locations and has SHA-256
+`83f186d65a77fd566070c725fceb89ac23855bd47ebb48d4918a760928cefd2e`.
+Contract coverage remains at 55 operations accepting `Idempotency-Key`.
+
+### Added
+- Account- and service-scoped Conversation Webhook create/update requests now
+  support `Configuration.Filters`, `Configuration.Triggers`, and integer
+  `Configuration.ReplayAfter`, including `ReplayAfter` on updates. List values
+  use repeated dotted form fields.
+- Focused coverage for all 355 operations and all 201 paths.
+
+### Changed
+- Conversation Message Receipt `status` is nullable at both account and service
+  scope and decodes JSON `null` without substituting an empty string.
+- `ConversationsV1ConfigAddressList` decodes the required
+  `address_configurations` response property as `addressConfigurations`.
+- The SIP provisioning-code example is the valid `AB23-CDEF`; schema tests
+  verify its pattern and nine-character minimum and maximum lengths.
+
+## [0.9.15] - 2026-12-22
+
+### Added
+- Service-scoped User Conversations now support fetch, update, and delete via
+  `services->scope($chatServiceSid)->users->conversations($userSid)`. The typed
+  `UpdateConversationsV1ServiceUserConversationRequest` accepts optional
+  `LastReadMessageIndex`, `LastReadTimestamp`, and `NotificationLevel`
+  (`default` or `muted`) form fields. Responses reuse
+  `ConversationsV1ServiceUserConversation` and the Conversations host.
+
+## [0.9.14] - 2026-12-22
+
+### Added
+- Account- and service-scoped Conversation Messages expose
+  `channelMetadata($messageSid)` for `GET .../ChannelMetadata`.
+- `ConversationsV1ConversationMessageChannelMetadata` provides typed nullable
+  SIDs, channel `type`, free-form `data`, and `url` response fields.
+
 ## [0.9.13] - 2026-12-22
 
 Built against canonical OpenAPI 0.9.13 (198 paths, 350 operations; source
