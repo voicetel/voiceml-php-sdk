@@ -7,6 +7,20 @@
 - Update the development test toolchain to PHPUnit 13.5 and PHPStan 2.4, and run
   CI on PHP 8.5. The SDK runtime requirement remains PHP 8.1 or later.
 
+## [0.9.19] - 2026-12-23
+
+This release includes the canonical 0.9.19 API changes.
+
+### Changed
+
+- Service-scoped Bindings list now accepts repeatable `BindingType` and `Identity`
+  query parameters, encoded as repeated form fields.
+- Conversations error and 202 responses are documented more precisely.
+- Synchronized the vendored public OpenAPI fixture with canonical 0.9.19
+  (canonical snapshot SHA-256 `a6522c9861e87cfa445d066b4669bf15bcba15aa58a0580cdf0ec21740771406`;
+  vendored fixture SHA-256 `c205ab88f6a5c0c87e91be1a92cfa1873145963c22f244277c674f076030ea00`),
+  covering 201 paths and 355 operations.
+
 ## [0.9.18] - 2026-12-23
 
 This release includes the canonical 0.9.18 API changes.

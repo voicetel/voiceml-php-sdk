@@ -287,11 +287,11 @@ final class V0916Test extends TestCase
     public function testVendoredSpecDeclaresAllCurrentContracts(): void
     {
         $raw = (string) file_get_contents(__DIR__ . '/fixtures/voiceml-openapi.json');
-        self::assertSame('ef341c7028efe37568ae24e171aec9a6c1df06e9ef29768dad10357c26084eb1', hash('sha256', $raw));
+        self::assertSame('c205ab88f6a5c0c87e91be1a92cfa1873145963c22f244277c674f076030ea00', hash('sha256', $raw));
         self::assertStringNotContainsString('__VOICEML_BASE_URL__', $raw);
         $spec = json_decode($raw, true, flags: JSON_THROW_ON_ERROR);
-        self::assertSame('0.9.18', Version::VERSION);
-        self::assertSame('0.9.18', $spec['info']['version']);
+        self::assertSame('0.9.19', Version::VERSION);
+        self::assertSame('0.9.19', $spec['info']['version']);
         self::assertSame('https://voiceml.voicetel.com', $spec['info']['contact']['url']);
         self::assertSame('https://voiceml.voicetel.com', $spec['servers'][0]['url']);
         self::assertCount(201, $spec['paths']);

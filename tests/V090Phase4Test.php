@@ -400,9 +400,12 @@ final class V090Phase4Test extends TestCase
         ]);
         $scope = $bag['client']->conversationsV1->services->scope(self::SERVICE_SID);
 
-        $list = $scope->bindings->list(['BindingType' => 'apn']);
+        $list = $scope->bindings->list(['BindingType' => ['apn', 'gcm'], 'Identity' => ['alice', 'bob']]);
         self::assertCount(1, $list->bindings);
         self::assertStringContainsString('BindingType=apn', (string) $bag['history'][0]['request']->getUri());
+        self::assertStringContainsString('BindingType=gcm', (string) $bag['history'][0]['request']->getUri());
+        self::assertStringContainsString('Identity=alice', (string) $bag['history'][0]['request']->getUri());
+        self::assertStringContainsString('Identity=bob', (string) $bag['history'][0]['request']->getUri());
 
         $b = $scope->bindings->fetch(self::BINDING_SID);
         self::assertSame('apn', $b->bindingType);
