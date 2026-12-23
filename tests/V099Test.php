@@ -138,8 +138,8 @@ final class V099Test extends TestCase
     public function testFixtureIsTheCanonicalCurrentDocument(): void
     {
         $raw = (string) file_get_contents(__DIR__ . '/fixtures/voiceml-openapi.json');
-        self::assertSame('0b93c84d395cba41e618700a8c7a356e349e991fac1acfde9f6118ab7c80ab89', hash('sha256', $raw));
-        self::assertSame('0.9.17', self::spec()['info']['version']);
+        self::assertSame('ef341c7028efe37568ae24e171aec9a6c1df06e9ef29768dad10357c26084eb1', hash('sha256', $raw));
+        self::assertSame('0.9.18', self::spec()['info']['version']);
     }
 
     // --- Conferences and participants ---

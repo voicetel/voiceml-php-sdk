@@ -38,6 +38,8 @@ final class MessagingService implements Model
         public readonly ?string $usecase = null,
         public readonly ?bool $useInboundWebhookOnNumber = null,
         public readonly ?bool $advancedOptOut = null,
+        public readonly ?array $links = null,
+        public readonly ?bool $usAppToPersonRegistered = null,
     ) {
     }
 
@@ -69,6 +71,8 @@ final class MessagingService implements Model
                 ? (bool) $data['use_inbound_webhook_on_number']
                 : null,
             advancedOptOut: isset($data['advanced_opt_out']) ? (bool) $data['advanced_opt_out'] : null,
+            links: isset($data['links']) ? (array) $data['links'] : null,
+            usAppToPersonRegistered: isset($data['us_app_to_person_registered']) ? (bool) $data['us_app_to_person_registered'] : null,
         );
     }
 }
