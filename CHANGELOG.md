@@ -1,5 +1,12 @@
 # Changelog
 
+## [Unreleased]
+
+### Changed
+
+- Update the development test toolchain to PHPUnit 13.5 and PHPStan 2.4, and run
+  CI on PHP 8.5. The SDK runtime requirement remains PHP 8.1 or later.
+
 ## [0.9.18] - 2026-12-23
 
 This release includes the canonical 0.9.18 API changes.
