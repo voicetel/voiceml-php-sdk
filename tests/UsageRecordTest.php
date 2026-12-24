@@ -20,7 +20,7 @@ final class UsageRecordTest extends TestCase
             flags: JSON_THROW_ON_ERROR,
         );
 
-        self::assertSame('0.9.19', $spec['info']['version']);
+        self::assertSame('0.9.20', $spec['info']['version']);
         $recordCategory = $spec['components']['schemas']['UsageRecord']['properties']['category'];
         self::assertSame(['string', 'null'], $recordCategory['type']);
         self::assertArrayNotHasKey('enum', $recordCategory);

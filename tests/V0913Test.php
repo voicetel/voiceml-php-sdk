@@ -12,6 +12,7 @@ use GuzzleHttp\Psr7\Response;
 use PHPUnit\Framework\TestCase;
 use Psr\Http\Message\RequestInterface;
 use VoiceML\Client;
+use VoiceML\Exception\NotFoundException;
 use VoiceML\Model\CreateSipProvisionCodeRequest;
 use VoiceML\Model\SipProvisionCode;
 use VoiceML\Version;
@@ -26,6 +27,10 @@ final class V0913Test extends TestCase
     private const PATH = '/2010-04-01/Accounts/' . self::ACCOUNT_SID
         . '/SIP/CredentialLists/' . self::CREDENTIAL_LIST_SID
         . '/Credentials/' . self::CREDENTIAL_SID . '/ProvisionCodes.json';
+    private const ITEM_PATH = '/2010-04-01/Accounts/' . self::ACCOUNT_SID
+        . '/SIP/CredentialLists/' . self::CREDENTIAL_LIST_SID
+        . '/Credentials/' . self::CREDENTIAL_SID . '/ProvisionCodes/'
+        . self::PROVISION_CODE_SID . '.json';
 
     /** @var list<array<string,mixed>> */
     private array $history = [];
@@ -114,14 +119,64 @@ final class V0913Test extends TestCase
         self::assertFalse($request->hasHeader('Idempotency-Key'));
     }
 
-    public function testVendoredFixtureDeclaresProvisionCodeOperation(): void
+    public function testDeleteProvisionCodeUsesCanonicalDeleteWithoutBody(): void
+    {
+        $client = $this->client([new Response(204)])->withIdempotencyKey('revoke-1');
+
+        $client->sip->credentialLists->deleteProvisionCode(
+            self::CREDENTIAL_LIST_SID,
+            self::CREDENTIAL_SID,
+            self::PROVISION_CODE_SID,
+        );
+
+        $request = $this->request();
+        self::assertSame('DELETE', $request->getMethod());
+        self::assertSame('https://voiceml.voicetel.com' . self::ITEM_PATH, (string) $request->getUri());
+        self::assertSame('', (string) $request->getBody());
+        self::assertFalse($request->hasHeader('Idempotency-Key'));
+    }
+
+    public function testDeleteProvisionCodeDecodesCanonicalNotFound(): void
+    {
+        $message = 'The requested provisioning activation code was not found';
+        $client = $this->client([
+            new Response(
+                404,
+                ['Content-Type' => 'application/json'],
+                (string) json_encode([
+                    'code' => 20404,
+                    'message' => $message,
+                    'more_info' => 'https://www.twilio.com/docs/errors/20404',
+                    'status' => 404,
+                ], JSON_THROW_ON_ERROR),
+            ),
+        ]);
+
+        try {
+            $client->sip->credentialLists->deleteProvisionCode(
+                self::CREDENTIAL_LIST_SID,
+                self::CREDENTIAL_SID,
+                self::PROVISION_CODE_SID,
+            );
+            self::fail('expected NotFoundException');
+        } catch (NotFoundException $e) {
+            self::assertSame(404, $e->statusCode);
+            self::assertSame(20404, $e->errorCode);
+            self::assertSame($message, $e->getMessage());
+            self::assertSame('https://www.twilio.com/docs/errors/20404', $e->moreInfo);
+        }
+
+        self::assertSame(self::ITEM_PATH, $this->request()->getUri()->getPath());
+    }
+
+    public function testVendoredFixtureDeclaresProvisionCodeOperations(): void
     {
         $raw = (string) file_get_contents(__DIR__ . '/fixtures/voiceml-openapi.json');
-        self::assertSame('c205ab88f6a5c0c87e91be1a92cfa1873145963c22f244277c674f076030ea00', hash('sha256', $raw));
+        self::assertSame('d1db8af1c775f0d4820dc42275024baf17533f60e616cb04aa92a5752fbf0260', hash('sha256', $raw));
         $spec = json_decode($raw, true, flags: JSON_THROW_ON_ERROR);
-        self::assertSame('0.9.19', Version::VERSION);
-        self::assertSame('0.9.19', $spec['info']['version']);
-        self::assertCount(201, $spec['paths']);
+        self::assertSame('0.9.20', Version::VERSION);
+        self::assertSame('0.9.20', $spec['info']['version']);
+        self::assertCount(202, $spec['paths']);
 
         $operations = 0;
         foreach ($spec['paths'] as $item) {
@@ -131,7 +186,7 @@ final class V0913Test extends TestCase
                 }
             }
         }
-        self::assertSame(355, $operations);
+        self::assertSame(356, $operations);
 
         $path = '/2010-04-01/Accounts/{AccountSid}/SIP/CredentialLists/{CredentialListSid}/Credentials/{Sid}/ProvisionCodes.json';
         $operation = $spec['paths'][$path]['post'];
@@ -144,6 +199,30 @@ final class V0913Test extends TestCase
             $operation['responses']['201']['content']['application/json']['schema']['$ref'],
         );
         self::assertSame('#/components/parameters/IdempotencyKey', $operation['parameters'][0]['$ref']);
+
+        $deletePath = '/2010-04-01/Accounts/{AccountSid}/SIP/CredentialLists/{CredentialListSid}/Credentials/{Sid}/ProvisionCodes/{ProvisionCodeSid}.json';
+        $delete = $spec['paths'][$deletePath]['delete'];
+        self::assertSame('sip_credentials.provision_codes.delete', $delete['operationId']);
+        self::assertArrayNotHasKey('requestBody', $delete);
+        self::assertSame([204, 401, 404, 429, 500, 503], array_keys($delete['responses']));
+        self::assertSame('Provisioning activation code revoked.', $delete['responses'][204]['description']);
+        self::assertArrayNotHasKey('content', $delete['responses'][204]);
+        self::assertSame('#/components/responses/NotFound', $delete['responses'][404]['$ref']);
+        self::assertSame(
+            '#/components/schemas/Error',
+            $delete['responses'][503]['content']['application/json']['schema']['$ref'],
+        );
+        self::assertSame([
+            '#/components/parameters/AccountSid',
+            '#/components/parameters/SipParentCredentialListSid',
+            '#/components/parameters/SipCredentialSid',
+            '#/components/parameters/SipProvisionCodeSid',
+        ], array_column($spec['paths'][$deletePath]['parameters'], '$ref'));
+        $sid = $spec['components']['parameters']['SipProvisionCodeSid'];
+        self::assertSame('ProvisionCodeSid', $sid['name']);
+        self::assertSame('path', $sid['in']);
+        self::assertTrue($sid['required']);
+        self::assertSame('^PG[0-9a-f]{32}$', $sid['schema']['pattern']);
 
         $schema = $spec['components']['schemas']['SipProvisionCode'];
         self::assertSame(['sid', 'code', 'expires_at'], $schema['required']);
