@@ -7,6 +7,27 @@
 - Update the development test toolchain to PHPUnit 13.5 and PHPStan 2.4, and run
   CI on PHP 8.5. The SDK runtime requirement remains PHP 8.1 or later.
 
+## [0.9.20] - 2026-12-24
+
+This source release includes the canonical 0.9.20 API changes.
+
+### Added
+
+- SIP device provisioning activation codes can be revoked with
+  `sip->credentialLists->deleteProvisionCode($credentialListSid, $credentialSid, $provisionCodeSid)`.
+  The method calls `DELETE /SIP/CredentialLists/{CredentialListSid}/Credentials/{Sid}/ProvisionCodes/{ProvisionCodeSid}.json`
+  without a request body and returns nothing after the canonical 204 response.
+  Unknown, foreign, mismatched, and already-revoked grants use the canonical 404
+  error behavior. Revocation does not rotate the SIP password or disconnect a
+  phone that already redeemed the code.
+
+### Changed
+
+- Synchronized the vendored public OpenAPI fixture with canonical 0.9.20
+  (canonical snapshot SHA-256 `7f67ea08224056f2c0c42935ed27a88c308690185a56cbe253c75d6408599dda`;
+  vendored fixture SHA-256 `d1db8af1c775f0d4820dc42275024baf17533f60e616cb04aa92a5752fbf0260`),
+  covering 202 paths and 356 operations.
+
 ## [0.9.19] - 2026-12-23
 
 This release includes the canonical 0.9.19 API changes.

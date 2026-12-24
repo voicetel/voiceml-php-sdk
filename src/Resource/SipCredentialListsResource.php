@@ -118,4 +118,24 @@ final class SipCredentialListsResource extends Resource
         );
         return SipProvisionCode::fromArray($raw);
     }
+
+    /** Revoke an unused or previously redeemed device provisioning activation code. */
+    public function deleteProvisionCode(
+        string $credentialListSid,
+        string $credentialSid,
+        string $provisionCodeSid,
+    ): void {
+        $this->transport->request(
+            'DELETE',
+            $this->path(
+                'SIP',
+                'CredentialLists',
+                $credentialListSid,
+                'Credentials',
+                $credentialSid,
+                'ProvisionCodes',
+                $provisionCodeSid,
+            ),
+        );
+    }
 }

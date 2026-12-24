@@ -287,14 +287,14 @@ final class V0916Test extends TestCase
     public function testVendoredSpecDeclaresAllCurrentContracts(): void
     {
         $raw = (string) file_get_contents(__DIR__ . '/fixtures/voiceml-openapi.json');
-        self::assertSame('c205ab88f6a5c0c87e91be1a92cfa1873145963c22f244277c674f076030ea00', hash('sha256', $raw));
+        self::assertSame('d1db8af1c775f0d4820dc42275024baf17533f60e616cb04aa92a5752fbf0260', hash('sha256', $raw));
         self::assertStringNotContainsString('__VOICEML_BASE_URL__', $raw);
         $spec = json_decode($raw, true, flags: JSON_THROW_ON_ERROR);
-        self::assertSame('0.9.19', Version::VERSION);
-        self::assertSame('0.9.19', $spec['info']['version']);
+        self::assertSame('0.9.20', Version::VERSION);
+        self::assertSame('0.9.20', $spec['info']['version']);
         self::assertSame('https://voiceml.voicetel.com', $spec['info']['contact']['url']);
         self::assertSame('https://voiceml.voicetel.com', $spec['servers'][0]['url']);
-        self::assertCount(201, $spec['paths']);
+        self::assertCount(202, $spec['paths']);
 
         $operations = 0;
         $idempotencyOperations = 0;
@@ -311,7 +311,7 @@ final class V0916Test extends TestCase
                 }
             }
         }
-        self::assertSame(355, $operations);
+        self::assertSame(356, $operations);
         self::assertSame(55, $idempotencyOperations);
 
         $accountMetadata = '/v1/Conversations/{ConversationSid}/Messages/{MessageSid}/ChannelMetadata';

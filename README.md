@@ -2,10 +2,10 @@
 
 The official PHP client for the [VoiceML REST API](https://voicetel.com/docs/api/v0.9/voiceml/) — Twilio-compatible outbound voice and answering-machine-detection from VoiceTel, with modern PHP 8.1+ ergonomics and battle-tested Guzzle transport.
 
-![Version](https://img.shields.io/badge/version-0.9.19-blue)
+![Version](https://img.shields.io/badge/version-0.9.20-blue)
 ![PHP](https://img.shields.io/badge/php-%E2%89%A58.1-blue)
 ![License](https://img.shields.io/badge/license-MIT%20%2B%20Commons%20Clause-green)
-![Tests](https://img.shields.io/badge/tests-1013-brightgreen)
+![Tests](https://img.shields.io/badge/tests-1015-brightgreen)
 ![Typed](https://img.shields.io/badge/typed-readonly%20properties-blue)
 
 ## 📚 Table of Contents
@@ -53,13 +53,13 @@ The official PHP client for the [VoiceML REST API](https://voicetel.com/docs/api
 - **Conversations v1** — account and service scopes, message channel metadata, per-user conversation read-state updates, and configurable conversation webhooks.
 - **IncomingPhoneNumbers** — list, fetch, update.
 - **Notifications** — fetch, list.
-- **SIP** — SIP Trunking: Domains (CRUD), CredentialLists + Credentials (CRUD), device provisioning activation codes, IpAccessControlLists + IpAddresses (CRUD), Domain↔ACL/CredentialList mappings (historical, Auth/Calls, Auth/Registrations namespaces).
+- **SIP** — SIP Trunking: Domains (CRUD), CredentialLists + Credentials (CRUD), device provisioning activation code minting and revocation, IpAccessControlLists + IpAddresses (CRUD), Domain↔ACL/CredentialList mappings (historical, Auth/Calls, Auth/Registrations namespaces).
 - **Routes V2** — Twilio Inbound Processing Region API: `$client->routesV2->sipDomains->fetch($name)` / `update($name, voiceRegion: 'us1', friendlyName: 'ingress')`.
 - **Diagnostics** — `/health` deep probe, OpenAPI spec.
 
 ### 🧪 Tested
-- **1013 tests** with mocked Guzzle handlers; no network in CI.
-- **Verified source snapshot:** contract tests exercise **355 of 355 operations** across 201 paths in the vendored OpenAPI 0.9.19 document (canonical snapshot SHA-256 `a6522c9861e87cfa445d066b4669bf15bcba15aa58a0580cdf0ec21740771406`), checking declared query and body fields and nullable responses.
+- **1015 tests** with mocked Guzzle handlers; no network in CI.
+- **Verified source snapshot:** contract tests exercise **356 of 356 operations** across 202 paths in the vendored OpenAPI 0.9.20 document (canonical snapshot SHA-256 `7f67ea08224056f2c0c42935ed27a88c308690185a56cbe253c75d6408599dda`), checking declared query and body fields and nullable responses.
 - **Offline conformance:** **229/229 fixtures** pass (224 successful responses plus 5 error responses; 230 tests including the provider test). The five error fixtures are not complete error coverage, and these offline results do not verify live service behavior.
 
 ### 📦 Clean Distribution
