@@ -129,6 +129,8 @@ final class RequestRules
         '/v1/Voice/Countries' => ['PageSize', 'Page', 'PageToken'],
         '/v1/Voice/Countries/{IsoCountry}' => [],
         '/v1/Voice/Numbers/{Number}' => [],
+        '/v2/Configurations/Recording' => ['pageSize', 'pageToken'],
+        '/v2/Configurations/Recording/{IdOrUniqueName}' => [],
         '/v2/PhoneNumbers/{PhoneNumber}' => [],
         '/v2/SipDomains/{SipDomain}' => [],
         '/v2/Trunking/Countries' => ['PageSize', 'Page', 'PageToken'],
