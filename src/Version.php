@@ -9,5 +9,5 @@ namespace VoiceML;
  */
 final class Version
 {
-    public const VERSION = '0.9.20';
+    public const VERSION = '0.9.21';
 }

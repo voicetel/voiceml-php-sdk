@@ -172,11 +172,11 @@ final class V0913Test extends TestCase
     public function testVendoredFixtureDeclaresProvisionCodeOperations(): void
     {
         $raw = (string) file_get_contents(__DIR__ . '/fixtures/voiceml-openapi.json');
-        self::assertSame('d1db8af1c775f0d4820dc42275024baf17533f60e616cb04aa92a5752fbf0260', hash('sha256', $raw));
+        self::assertSame('dc90b51a09f7e524ef03901327b356a29221bc6bad7427c14e0e2e88228a5c69', hash('sha256', $raw));
         $spec = json_decode($raw, true, flags: JSON_THROW_ON_ERROR);
-        self::assertSame('0.9.20', Version::VERSION);
-        self::assertSame('0.9.20', $spec['info']['version']);
-        self::assertCount(202, $spec['paths']);
+        self::assertSame('0.9.21', Version::VERSION);
+        self::assertSame('0.9.21', $spec['info']['version']);
+        self::assertCount(204, $spec['paths']);
 
         $operations = 0;
         foreach ($spec['paths'] as $item) {
@@ -186,7 +186,7 @@ final class V0913Test extends TestCase
                 }
             }
         }
-        self::assertSame(356, $operations);
+        self::assertSame(361, $operations);
 
         $path = '/2010-04-01/Accounts/{AccountSid}/SIP/CredentialLists/{CredentialListSid}/Credentials/{Sid}/ProvisionCodes.json';
         $operation = $spec['paths'][$path]['post'];

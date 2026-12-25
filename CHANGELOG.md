@@ -7,6 +7,26 @@
 - Update the development test toolchain to PHPUnit 13.5 and PHPStan 2.4, and run
   CI on PHP 8.5. The SDK runtime requirement remains PHP 8.1 or later.
 
+## [0.9.21] - 2026-12-25
+
+This source release includes the canonical 0.9.21 API changes.
+
+### Added
+
+- Voice v2 Recording Configurations CRUD on `$client->voiceV2RecordingConfigurations`:
+  `create`, `fetch` (by id or unique name), `list` (`pageSize`/`pageToken` query and
+  `content`/`meta` response envelope), `update` (full replace by id), and `delete`
+  (bodyless 204) for `/v2/Configurations/Recording` and
+  `/v2/Configurations/Recording/{IdOrUniqueName}` on the default host with JSON
+  request bodies and no `.json` suffix.
+
+### Changed
+
+- Synchronized the vendored public OpenAPI fixture with canonical 0.9.21
+  (canonical snapshot SHA-256 `08a01232fad6d3ee6d64f2e942b57b9b8e1de25ea8f6cac6e9dbee6640c07018`;
+  vendored fixture SHA-256 `dc90b51a09f7e524ef03901327b356a29221bc6bad7427c14e0e2e88228a5c69`),
+  covering 204 paths and 361 operations.
+
 ## [0.9.20] - 2026-12-24
 
 This source release includes the canonical 0.9.20 API changes.

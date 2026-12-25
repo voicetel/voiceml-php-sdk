@@ -28,6 +28,7 @@ use VoiceML\Resource\SipResource;
 use VoiceML\Resource\TranscriptionsResource;
 use VoiceML\Resource\UsageRecordsResource;
 use VoiceML\Resource\VoiceV1Resource;
+use VoiceML\Resource\VoiceV2RecordingConfigurationsResource;
 use VoiceML\Resource\MonitorAlertsResource;
 
 /**
@@ -70,6 +71,7 @@ final class Client
     public readonly SipResource $sip;
     public readonly RoutesV2Resource $routesV2;
     public readonly VoiceV1Resource $voiceV1;
+    public readonly VoiceV2RecordingConfigurationsResource $voiceV2RecordingConfigurations;
     public readonly ConversationsV1Resource $conversationsV1;
     public readonly MessagingV1Resource $messagingV1;
     public readonly PricingResource $pricing;
@@ -141,6 +143,7 @@ final class Client
         $this->sip = new SipResource($this->transport);
         $this->routesV2 = new RoutesV2Resource($this->transport);
         $this->voiceV1 = new VoiceV1Resource($this->transport);
+        $this->voiceV2RecordingConfigurations = new VoiceV2RecordingConfigurationsResource($this->transport);
         $this->conversationsV1 = new ConversationsV1Resource($conversationsTransport);
         $this->messagingV1 = new MessagingV1Resource($messagingTransport);
         $this->pricing = new PricingResource($this->transport);
