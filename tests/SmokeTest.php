@@ -863,7 +863,7 @@ final class SmokeTest extends TestCase
 
     public function testVersionMatchesCanonicalOpenApi(): void
     {
-        self::assertSame('0.9.21', Version::VERSION);
+        self::assertSame('0.9.22', Version::VERSION);
     }
 
     public function testCreateParticipantSendsFromAndTo(): void

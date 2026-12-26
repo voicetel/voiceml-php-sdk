@@ -31,6 +31,7 @@ final class RequestRules
         '/2010-04-01/Accounts/{AccountSid}/SIP/Domains/{DomainSid}/CredentialListMappings/{Sid}.json' => [],
         '/2010-04-01/Accounts/{AccountSid}/SIP/Domains/{DomainSid}/IpAccessControlListMappings.json' => ['Page', 'PageSize', 'PageToken'],
         '/2010-04-01/Accounts/{AccountSid}/SIP/Domains/{DomainSid}/IpAccessControlListMappings/{Sid}.json' => [],
+        '/2010-04-01/Accounts/{AccountSid}/SIP/Domains/{DomainSid}/MessageWaiting/{Username}.json' => [],
         '/2010-04-01/Accounts/{AccountSid}/SIP/Domains/{DomainSid}/Recording.json' => [],
         '/2010-04-01/Accounts/{AccountSid}/SIP/Domains/{Sid}.json' => [],
         '/2010-04-01/Accounts/{AccountSid}/SIP/IpAccessControlLists.json' => ['FriendlyName', 'Page', 'PageSize', 'PageToken'],
@@ -157,7 +158,9 @@ final class RequestRules
         if ($form === null) {
             return;
         }
-        if (preg_match('~/SIP/Domains(?:/[^/]+)?\.json$~', $path) === 1) {
+        if (preg_match('~/SIP/Domains/[^/]+/MessageWaiting/[^/]+\.json$~', $path) === 1) {
+            self::keys($form, ['NewMessages', 'OldMessages']);
+        } elseif (preg_match('~/SIP/Domains(?:/[^/]+)?\.json$~', $path) === 1) {
             self::keys($form, ['DomainName', 'FriendlyName', 'VoiceUrl', 'VoiceMethod', 'VoiceFallbackUrl',
                 'VoiceFallbackMethod', 'VoiceStatusCallbackUrl', 'VoiceStatusCallbackMethod', 'SipRegistration',
                 'Secure', 'EmergencyCallingEnabled', 'ByocTrunkSid', 'EmergencyCallerSid',
