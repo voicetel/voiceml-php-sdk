@@ -7,6 +7,28 @@
 - Update the development test toolchain to PHPUnit 13.5 and PHPStan 2.4, and run
   CI on PHP 8.5. The SDK runtime requirement remains PHP 8.1 or later.
 
+## [0.9.22] - 2026-12-26
+
+This source release includes the canonical 0.9.22 API changes.
+
+### Added
+
+- SIP Domain message-waiting counts on `$client->sip->domains`:
+  `fetchMessageWaiting($domainSid, $username)`,
+  `updateMessageWaiting($domainSid, $username, $body)` (typed
+  `UpdateSipMessageWaitingRequest` or array with `NewMessages`/`OldMessages`,
+  0-99999, at least one) and `deleteMessageWaiting($domainSid, $username)`,
+  with the `SipMessageWaiting` response model, for
+  `/2010-04-01/Accounts/{AccountSid}/SIP/Domains/{DomainSid}/MessageWaiting/{Username}.json`
+  (`sip_message_waiting.*`).
+
+### Changed
+
+- Synchronized the vendored public OpenAPI fixture with canonical 0.9.22
+  (canonical snapshot SHA-256 `3c3a1f2c93ff9c1ac8c3fd2fec95cdf1da0bf1ed0627dbb9bba347ac02886266`;
+  vendored fixture SHA-256 `2475aaa684b36d134e0a7fec817b881ef3a1d55ff48561fa0ebdf1d6db12624b`),
+  covering 205 paths and 364 operations.
+
 ## [0.9.21] - 2026-12-25
 
 This source release includes the canonical 0.9.21 API changes.

@@ -10,8 +10,10 @@ use VoiceML\Model\SipDomain;
 use VoiceML\Model\SipDomainList;
 use VoiceML\Model\SipDomainMapping;
 use VoiceML\Model\SipDomainRecording;
+use VoiceML\Model\SipMessageWaiting;
 use VoiceML\Model\SipIpAccessControlListMappingList;
 use VoiceML\Model\UpdateSipDomainRecordingRequest;
+use VoiceML\Model\UpdateSipMessageWaitingRequest;
 use VoiceML\Model\UpdateSipDomainRequest;
 
 /**
@@ -78,6 +80,41 @@ final class SipDomainsResource extends Resource
             $form,
         );
         return SipDomainRecording::fromArray($raw);
+    }
+
+    public function fetchMessageWaiting(string $domainSid, string $username): SipMessageWaiting
+    {
+        /** @var array<string,mixed> $raw */
+        $raw = $this->transport->request(
+            'GET',
+            $this->path('SIP', 'Domains', $domainSid, 'MessageWaiting', $username),
+        );
+        return SipMessageWaiting::fromArray($raw);
+    }
+
+    /** @param array<string,mixed>|UpdateSipMessageWaitingRequest $body */
+    public function updateMessageWaiting(
+        string $domainSid,
+        string $username,
+        array|UpdateSipMessageWaitingRequest $body,
+    ): SipMessageWaiting {
+        $form = $body instanceof UpdateSipMessageWaitingRequest ? $body->toForm() : $body;
+        /** @var array<string,mixed> $raw */
+        $raw = $this->transport->request(
+            'POST',
+            $this->path('SIP', 'Domains', $domainSid, 'MessageWaiting', $username),
+            null,
+            $form,
+        );
+        return SipMessageWaiting::fromArray($raw);
+    }
+
+    public function deleteMessageWaiting(string $domainSid, string $username): void
+    {
+        $this->transport->request(
+            'DELETE',
+            $this->path('SIP', 'Domains', $domainSid, 'MessageWaiting', $username),
+        );
     }
 
     // --- Historical CredentialList mappings ----------------------------------
