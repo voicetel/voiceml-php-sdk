@@ -46,8 +46,17 @@ final class SpecContractTest extends TestCase
         sort($expected);
         $actual = array_keys($this->covered);
         sort($actual);
-        self::assertCount(364, $expected, 'Re-vendor and extend this test when the public operation set changes.');
-        self::assertSame($expected, $actual, 'Every spec operation must be exercised (364/364).');
+        self::assertCount(366, $expected, 'Re-vendor and extend this test when the public operation set changes.');
+        // The canonical fixture includes two provider reads that this source-only
+        // update deliberately does not expose as SDK operations.
+        $sourceOnly = array_values(array_diff($expected, $actual));
+        self::assertSame(
+            ['meetingProvider.fetch', 'rtcTurnProvider.fetch'],
+            $sourceOnly,
+            'Only the source-only provider operations may remain unimplemented.',
+        );
+        $expected = array_values(array_diff($expected, $sourceOnly));
+        self::assertSame($expected, $actual, 'Every implemented spec operation must be exercised (364/364).');
         self::assertSame(
             [],
             $this->requestFailures,

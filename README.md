@@ -2,7 +2,7 @@
 
 The official PHP client for the [VoiceML REST API](https://voicetel.com/docs/api/v0.9/voiceml/) — Twilio-compatible outbound voice and answering-machine-detection from VoiceTel, with modern PHP 8.1+ ergonomics and battle-tested Guzzle transport.
 
-![Version](https://img.shields.io/badge/version-0.9.22-blue)
+![Version](https://img.shields.io/badge/version-0.9.24-blue)
 ![PHP](https://img.shields.io/badge/php-%E2%89%A58.1-blue)
 ![License](https://img.shields.io/badge/license-MIT%20%2B%20Commons%20Clause-green)
 ![Tests](https://img.shields.io/badge/tests-1271-brightgreen)
@@ -60,7 +60,7 @@ The official PHP client for the [VoiceML REST API](https://voicetel.com/docs/api
 
 ### 🧪 Tested
 - **1271 tests** with mocked Guzzle handlers; no network in CI.
-- **Verified source snapshot:** contract tests exercise **364 of 364 operations** across 205 paths in the vendored OpenAPI 0.9.22 document (canonical snapshot SHA-256 `3c3a1f2c93ff9c1ac8c3fd2fec95cdf1da0bf1ed0627dbb9bba347ac02886266`), checking declared query and body fields and nullable responses.
+- **Verified source snapshot:** contract tests exercise **364 of 366 operations** across 207 paths in the vendored OpenAPI 0.9.24 document (canonical snapshot SHA-256 `1b13ef740d5339fbc88f347c3b9e45e3645651fa9f03b093f019736fdc95472d`), checking declared query and body fields and nullable responses. The two source-only provider operations (`meetingProvider.fetch` and `rtcTurnProvider.fetch`) are intentionally not exposed by this source-only update.
 - **Offline conformance:** **229/229 fixtures** pass (224 successful responses plus 5 error responses; 230 tests including the provider test). The five error fixtures are not complete error coverage, and these offline results do not verify live service behavior.
 
 ### 📦 Clean Distribution

@@ -7,6 +7,22 @@
 - Update the development test toolchain to PHPUnit 13.5 and PHPStan 2.4, and run
   CI on PHP 8.5. The SDK runtime requirement remains PHP 8.1 or later.
 
+## [0.9.24] - 2027-01-01
+
+This source-only update includes the canonical OpenAPI 0.9.24 Balance corrections.
+
+### Changed
+
+- Synchronized the vendored OpenAPI fixture byte-for-byte with canonical 0.9.24
+  (JSON SHA-256 `1b13ef740d5339fbc88f347c3b9e45e3645651fa9f03b093f019736fdc95472d`;
+  YAML SHA-256 `aef2d9858456381e726ab8d5f24386ab0671039efdc06a263770b272042bbe9b`),
+  covering 207 paths and 366 operations. The canonical `__VOICEML_BASE_URL__`
+  placeholders are retained.
+- Updated the Balance operation and `balance`/`currency` field descriptions for
+  live carrier billing with fallback stubs. No SDK runtime operations or schema
+  types changed; `meetingProvider.fetch` and `rtcTurnProvider.fetch` remain
+  source-only and are not exposed by the client.
+
 ## [0.9.22] - 2026-12-26
 
 This source release includes the canonical 0.9.22 API changes.
