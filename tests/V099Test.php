@@ -138,8 +138,15 @@ final class V099Test extends TestCase
     public function testFixtureIsTheCanonicalCurrentDocument(): void
     {
         $raw = (string) file_get_contents(__DIR__ . '/fixtures/voiceml-openapi.json');
-        self::assertSame('2475aaa684b36d134e0a7fec817b881ef3a1d55ff48561fa0ebdf1d6db12624b', hash('sha256', $raw));
-        self::assertSame('0.9.22', self::spec()['info']['version']);
+        self::assertSame('1b13ef740d5339fbc88f347c3b9e45e3645651fa9f03b093f019736fdc95472d', hash('sha256', $raw));
+        $spec = self::spec();
+        self::assertSame('0.9.24', $spec['info']['version']);
+
+        $balance = $spec['paths']['/2010-04-01/Accounts/{AccountSid}/Balance.json']['get'];
+        self::assertStringContainsString('carrier billing bridge', $balance['description']);
+        $properties = $balance['responses']['200']['content']['application/json']['schema']['properties'];
+        self::assertStringContainsString('fallback stub value 0.00', $properties['balance']['description']);
+        self::assertStringContainsString('fallback stub value USD', $properties['currency']['description']);
     }
 
     // --- Conferences and participants ---
@@ -504,6 +511,8 @@ final class V099Test extends TestCase
             }
             $expected[$path] = $names;
         }
+        // These canonical reads are not SDK operations in this source-only update.
+        unset($expected['/v1/meeting-provider'], $expected['/v1/rtc-turn']);
         ksort($expected);
         $actual = RequestRules::QUERY_PARAMETERS;
         ksort($actual);

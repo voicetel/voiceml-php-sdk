@@ -231,12 +231,12 @@ final class V0921Test extends TestCase
     public function testVendoredFixtureDeclaresAllFiveRecordingConfigurationOperations(): void
     {
         $raw = (string) file_get_contents(__DIR__ . '/fixtures/voiceml-openapi.json');
-        self::assertSame('2475aaa684b36d134e0a7fec817b881ef3a1d55ff48561fa0ebdf1d6db12624b', hash('sha256', $raw));
-        self::assertStringNotContainsString('__VOICEML_BASE_URL__', $raw);
+        self::assertSame('1b13ef740d5339fbc88f347c3b9e45e3645651fa9f03b093f019736fdc95472d', hash('sha256', $raw));
+        self::assertStringContainsString('__VOICEML_BASE_URL__', $raw);
         $spec = json_decode($raw, true, flags: JSON_THROW_ON_ERROR);
-        self::assertSame('0.9.22', Version::VERSION);
-        self::assertSame('0.9.22', $spec['info']['version']);
-        self::assertCount(205, $spec['paths']);
+        self::assertSame('0.9.24', Version::VERSION);
+        self::assertSame('0.9.24', $spec['info']['version']);
+        self::assertCount(207, $spec['paths']);
 
         $operations = 0;
         foreach ($spec['paths'] as $item) {
@@ -246,7 +246,7 @@ final class V0921Test extends TestCase
                 }
             }
         }
-        self::assertSame(364, $operations);
+        self::assertSame(366, $operations);
 
         $col = $spec['paths'][self::ROOT];
         self::assertSame('voice.v2.recordingConfigurations.list', $col['get']['operationId']);
