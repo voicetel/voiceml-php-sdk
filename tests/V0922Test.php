@@ -171,11 +171,11 @@ final class V0922Test extends TestCase
     public function testVendoredFixtureDeclaresMessageWaitingOperations(): void
     {
         $raw = (string) file_get_contents(__DIR__ . '/fixtures/voiceml-openapi.json');
-        self::assertSame('1b13ef740d5339fbc88f347c3b9e45e3645651fa9f03b093f019736fdc95472d', hash('sha256', $raw));
-        self::assertStringContainsString('__VOICEML_BASE_URL__', $raw);
+        self::assertSame('8bbf111270a6b96bef207a575af55cb628ae8202ba4e83ef6baa8f373e0970fc', hash('sha256', $raw));
+        self::assertStringNotContainsString('__VOICEML_BASE_URL__', $raw);
         $spec = json_decode($raw, true, flags: JSON_THROW_ON_ERROR);
-        self::assertSame('0.9.24', Version::VERSION);
-        self::assertSame('0.9.24', $spec['info']['version']);
+        self::assertSame('0.9.25', Version::VERSION);
+        self::assertSame('0.9.25', $spec['info']['version']);
         self::assertCount(207, $spec['paths']);
 
         $operations = 0;

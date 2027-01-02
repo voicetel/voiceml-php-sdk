@@ -7,6 +7,25 @@
 - Update the development test toolchain to PHPUnit 13.5 and PHPStan 2.4, and run
   CI on PHP 8.5. The SDK runtime requirement remains PHP 8.1 or later.
 
+## [0.9.25] - 2027-01-02
+
+This source-only update includes the canonical 0.9.25 API changes.
+
+### Changed
+
+- Made `ConversationsV1ServiceWebhookConfiguration.method` nullable in the response model and
+  vendored schema, with the canonical `GET`, `POST` and `null` enum values; update request
+  methods remain `GET` / `POST`.
+- Synchronized the vendored public OpenAPI fixture with canonical 0.9.25
+  (canonical JSON SHA-256 `39ff1d105e50da0d04ead719b9fb1c06e90fe6fb63c8c2287df3b3fff280881e`;
+  canonical YAML SHA-256 `891d787202e4bfec363cc5353dc397c304063b9d56ad7afdcfd72d9721fc02b1`;
+  vendored fixture SHA-256 `8bbf111270a6b96bef207a575af55cb628ae8202ba4e83ef6baa8f373e0970fc`),
+  covering 207 paths and 366 operations. The `__VOICEML_BASE_URL__` placeholders are
+  normalized to `https://voiceml.voicetel.com` and non-ASCII characters use ASCII escaping.
+  The two source-only provider operations (`meetingProvider.fetch` and `rtcTurnProvider.fetch`)
+  and the existing SIP Domain `DomainName` source-only treatment remain unchanged; no runtime
+  operations were added.
+
 ## [0.9.24] - 2027-01-01
 
 This source-only update includes the canonical OpenAPI 0.9.24 Balance corrections.
